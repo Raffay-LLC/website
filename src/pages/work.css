@@ -115,17 +115,38 @@
   margin-top: 24px;
 }
 
-.work-external a {
+.work-external a,
+.work-links a {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
-  color: var(--accent);
-  font-weight: 500;
+  gap: 0.3em;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.work-external a:hover {
-  text-decoration-color: currentColor;
+.work-external a .arrow,
+.work-links a .arrow {
+  transition: transform 0.15s var(--ease);
+}
+
+.work-external a:hover,
+.work-external a:focus-visible,
+.work-links a:hover,
+.work-links a:focus-visible {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.work-external a:hover .arrow,
+.work-external a:focus-visible .arrow,
+.work-links a:hover .arrow,
+.work-links a:focus-visible .arrow {
+  transform: translateX(2px);
 }
 
 .work-section {
@@ -153,23 +174,15 @@
 
 .work-list {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   max-width: 68ch;
-}
-
-.work-list li {
-  position: relative;
   padding-left: 1.25rem;
+  list-style: square;
 }
 
-.work-list li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.82em;
-  width: 6px;
-  height: 1px;
-  background: var(--ink-2);
+.work-list li::marker {
+  color: var(--accent);
+  font-size: 0.85em;
 }
 
 .work-decisions {
@@ -182,7 +195,7 @@
   margin-bottom: 6px;
   font-family: var(--display);
   font-weight: 450;
-  font-size: 1.28rem;
+  font-size: 1.4375rem;
   line-height: 1.25;
   letter-spacing: -0.01em;
   font-variation-settings: 'opsz' 32;
@@ -221,13 +234,6 @@
   display: grid;
   gap: 10px;
   max-width: 68ch;
-}
-
-.work-links a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  overflow-wrap: anywhere;
 }
 
 .work-media-wrap {
@@ -276,6 +282,7 @@
   gap: 8px;
   flex: 1 1 180px;
   min-width: 0;
+  color: var(--ink);
   font-family: var(--sans);
   font-size: 1.0625rem;
   font-weight: 500;
@@ -284,13 +291,25 @@
   text-decoration: none;
 }
 
-.work-pager-link:hover {
+.work-pager-link:hover,
+.work-pager-link:focus-visible {
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+  text-decoration-color: var(--accent);
 }
 
 .work-pager-next {
   justify-content: flex-end;
   text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-external a:hover .arrow,
+  .work-external a:focus-visible .arrow,
+  .work-links a:hover .arrow,
+  .work-links a:focus-visible .arrow {
+    transform: none;
+  }
 }
