@@ -3,12 +3,12 @@
   "person": {
     "name": "Raffay Sajjad",
     "title": "Technical Lead & Applied AI Engineer",
-    "summary": "I lead engineering teams and build software systems. My current work explores how AI agents and models can be evaluated, deployed and operated reliably inside businesses.",
+    "summary": "I'm a tech lead at Trafilea, a company that runs direct-to-consumer brands like Shapermint and Truekind. I look after the Business Support engineering group and a growing share of the company's AI tooling. Outside work I build Finly and Investolio under my own company, Tiercel.",
     "affiliations": "Technical Lead at Trafilea · Founder of Tiercel · Lahore, Pakistan",
     "focus": [
-      "Evaluating model and tool behaviour on real business tasks",
-      "Agent reliability: retries, partial operations and stale state",
-      "AI workflow economics: model selection, cost and human review"
+      "How to tell whether an agent did the right thing, not just something plausible.",
+      "What happens when an agent retries, half-finishes a job or works from stale data.",
+      "Which model is worth paying for on which task, and where a person still has to check."
     ],
     "location": "Lahore, Pakistan",
     "email": "contact@raffaysajjad.com",
@@ -42,19 +42,18 @@
       "role": "Founder, Tiercel",
       "status": "Live on iOS and Android",
       "caseStatus": "Live on iOS and Android",
-      "problemStatement": "Expense trackers ask for a lot of typing or for your bank login, and people stop logging after a week. Finly makes entry nearly free: say it, photograph it, or import a statement, then confirm.",
+      "problemStatement": "Most people give up on expense tracking because typing in every purchase is tedious, and plenty of them won't hand a bank login to an app. Finly tries to make entry take a few seconds: say it, photograph the receipt or import a statement, check the draft, save.",
       "platforms": "iPhone, Android",
       "link": "https://heyfinly.com",
       "page": "https://raffaysajjad.com/work/finly",
-      "tagline": "An AI expense tracker for iPhone and Android.",
+      "tagline": "An expense tracker for iPhone and Android. Type, speak or photograph a purchase.",
       "problem": [
-        "Expense trackers ask for a lot of typing or for your bank login, and people stop logging after a week. Finly makes entry nearly free: say it, photograph it, or import a statement, then confirm."
+        "Most people give up on expense tracking because typing in every purchase is tedious, and plenty of them won't hand a bank login to an app. Finly tries to make entry take a few seconds: say it, photograph the receipt or import a statement, check the draft, save."
       ],
       "contribution": [
-        "Built the React Native and Expo app for iPhone and Android, with a Node and Express API on Postgres",
-        "Implemented voice entry, receipt scanning and PDF or CSV statement import, each turning raw input into draft transactions",
-        "Built the tool-calling assistant and the confirm-before-write flow that holds model actions behind a short-lived token",
-        "Added background statement-import jobs on Redis and BullMQ and a self-hosted over-the-air update server on Railway"
+        "Designed and built the app and its backend: React Native with Expo, a Node and Postgres API, and statement imports that run as background jobs on Redis and BullMQ.",
+        "Ship app updates through a self-hosted over-the-air update server on Railway.",
+        "Built the chat assistant, voice entry and receipt scanning, and the guardrails around them described below."
       ],
       "built": [
         "Voice entry, receipt scanning and PDF or CSV statement import, each turning raw input into draft transactions.",
@@ -67,20 +66,22 @@
       ],
       "decisions": [
         {
-          "title": "Confirm before write",
-          "body": "The model proposes an action, and the server holds the write behind a short-lived token until the user confirms. This adds a confirmation step to writes in exchange for keeping the user in control of their data."
+          "title": "The model proposes, the server writes",
+          "body": "The assistant can add expenses or set budgets, but its write tools never touch the database. The server stores each intended change under a random token that expires in five minutes, and shows a preview built from its own data. Only the confirm tap runs it, and only once. In production a model once produced a confirmation card with a made-up token and no tool call at all, so the server now throws away any card it didn't create itself."
         },
         {
-          "title": "Receipt scanning as one structured call",
-          "body": "Receipt scanning makes one vision-model call that returns a JSON array of drafts matched to the user’s own categories. Drafts are not saved until the user confirms."
+          "title": "Put today's date in the prompt",
+          "body": "Receipts often print a partial date, or none the model can read. Left alone, the model fills the gap from its training data and files this week's receipt in 2023. The server now works out today's date in code and tells the model to use the current year when one is missing."
         },
         {
-          "title": "Background statement imports",
-          "body": "Statement imports run as jobs on Redis and BullMQ so a large PDF never blocks the app. The queue adds infrastructure in exchange for keeping the app responsive."
+          "title": "Use the categories people already have",
+          "body": "The prompt includes the user's own categories, so the model picks names they already use. If it proposes a new one, the server creates it one at a time to avoid races between simultaneous requests."
         }
       ],
       "limits": [
-        "No public outcome metrics are published for Finly."
+        "The receipt scanner assumes the receipt is in the account's currency. A receipt in another currency isn't detected.",
+        "I count scanner successes and failures, but there's no accuracy figure yet. An evaluation set is the next piece of work.",
+        "If an exchange-rate lookup fails during a confirmed action, the code falls back to a 1:1 rate. It should block instead."
       ],
       "evidence": [
         {
@@ -118,20 +119,17 @@
       "role": "Built end to end",
       "status": "In beta",
       "caseStatus": "In beta",
-      "problemStatement": "Dividend investors keep asking what they will be paid, and when. The answer lives across brokerage statements and spreadsheets, and it needs prices from a data feed that is not free.",
+      "problemStatement": "Dividend investors want to know what they'll be paid and when. Answering that takes prices, dividend history and exchange rates, and market-data APIs charge for all three.",
       "platforms": "Not published",
       "link": "https://tiercel.io/products/investolio",
       "page": "https://raffaysajjad.com/work/investolio",
-      "tagline": "A dividend and portfolio tracker.",
+      "tagline": "A portfolio and dividend tracker, in beta.",
       "problem": [
-        "Dividend investors keep asking what they will be paid, and when. The answer lives across brokerage statements and spreadsheets, and it needs prices from a data feed that is not free."
+        "Dividend investors want to know what they'll be paid and when. Answering that takes prices, dividend history and exchange rates, and market-data APIs charge for all three."
       ],
       "contribution": [
-        "Built an Interactive Brokers sync so a portfolio arrives without retyping a position",
-        "Built an offline-first app that reads from an on-device cache, opens with no connection and syncs in the background",
-        "Built a market-data service with no API keys: prices, dividends and FX from free public sources, each with an ordered fallback, stored in Postgres",
-        "Merged dividends from two sources with a tolerance so a one-day ex-date disagreement is not counted twice",
-        "Built a dividend calendar, income forecasts and a per-holding dividend rating"
+        "Built the app and a small market-data service that collects prices, dividends and exchange rates from free sources, stores them in Postgres and serves them to the app.",
+        "Wrote the dividend rating: a score from 0 to 100, computed from fundamentals and mapped to a grade from A to F."
       ],
       "built": [
         "An Interactive Brokers sync, so a portfolio arrives without retyping a position.",
@@ -143,22 +141,21 @@
       ],
       "decisions": [
         {
-          "title": "Keyless market data with ordered fallbacks",
-          "body": "The market-data service uses free public sources, each with an ordered fallback, stored in Postgres. This avoids API keys and their cost, at the price of relying on public sources and handling fallbacks when one is unavailable."
+          "title": "A fallback behind every source",
+          "body": "Only the European Central Bank's exchange rates are official; every other source can change or block us without notice. So each kind of data has an ordered list of sources (daily history tries CNBC, then a yfinance sidecar, then Yahoo, then Nasdaq), and every request goes through one client with timeouts, a minimum gap per host and a ten-minute cool-down after a 429."
         },
         {
-          "title": "Tolerant dividend merge",
-          "body": "Dividends are merged from two sources with a tolerance so a one-day ex-date disagreement is not counted twice. The trade-off is accepting a small timing window instead of treating every source difference as an error."
+          "title": "Work out stock splits from the prices",
+          "body": "The free sources don't publish a clean list of splits. CNBC does publish a split-adjusted series and an unadjusted one, and the ratio between them steps by exactly the split ratio on the day a split happens. The service looks for that step and snaps it to the nearest common ratio."
         },
         {
-          "title": "Offline-first cache",
-          "body": "The app reads from an on-device cache, opens with no connection and syncs in the background. This keeps the app usable offline in exchange for handling sync in the background."
+          "title": "Alert on stale data, not on failures",
+          "body": "When every job has a fallback, individual failures are routine. Freshness is what matters: quotes older than two hours during market hours, or prices and exchange rates older than four days, raise the alarm."
         }
       ],
       "limits": [
-        "The product is in beta.",
-        "Supported platforms are not published here.",
-        "No public outcome metrics are published for Investolio."
+        "Free sources are fragile. Any of them can break or disappear without notice.",
+        "The rating weights (safety 35, growth 25, stability 20, profitability 15, valuation 5) are my judgement, not an industry standard."
       ],
       "evidence": [
         {
@@ -190,7 +187,7 @@
       "platforms": "Shopify",
       "link": "https://apps.shopify.com/reelife",
       "page": "https://raffaysajjad.com/work/reelife",
-      "tagline": "A Shopify app.",
+      "tagline": "A Shopify app built with Remix and the Shopify Billing API.",
       "problem": [
         "Reelife is a Shopify app built with a Remix frontend and the Shopify Billing API."
       ],
@@ -240,36 +237,48 @@
       "role": "Technical Lead, Business Support",
       "status": "Employer work · Technical Lead since 2025",
       "caseStatus": "Employer work · Technical Lead since 2025",
-      "problemStatement": "Trafilea runs several direct-to-consumer commerce brands. The Business Support area builds and maintains the internal and customer-facing systems those brands depend on, where changes ship continuously and production problems cost money quickly.",
+      "problemStatement": "Trafilea runs several direct-to-consumer brands on shared commerce systems. Business Support is the group that keeps a lot of that moving: storefront changes, moves between platforms, internal planning tools, and more and more AI tooling. Changes go out every week, and when something breaks it shows up in revenue the same day.",
       "platforms": "Web, remote from Lahore, Pakistan",
       "link": "https://trafilea.com",
       "page": "https://raffaysajjad.com/work/trafilea",
-      "tagline": "Technical lead in the Business Support area.",
+      "tagline": "Tech lead for the Business Support engineering group.",
       "problem": [
-        "Trafilea runs several direct-to-consumer commerce brands. The Business Support area builds and maintains the internal and customer-facing systems those brands depend on, where changes ship continuously and production problems cost money quickly."
+        "Trafilea runs several direct-to-consumer brands on shared commerce systems. Business Support is the group that keeps a lot of that moving: storefront changes, moves between platforms, internal planning tools, and more and more AI tooling. Changes go out every week, and when something breaks it shows up in revenue the same day."
       ],
       "contribution": [
-        "Lead and mentor the engineers in the Business Support area",
-        "Own technical direction, reviews and delivery for the systems the team runs",
-        "Keep production reliable: incident response, operational fixes and the follow-up work that prevents repeats",
-        "Take part in Trafilea's applied AI initiatives, from evaluating where models help to putting them into real workflows",
-        "Before leading the team, built and optimised React and Next.js frontends and moved applications onto AWS EC2 with Docker"
+        "Run the group day to day: code review and merges, releases, cloud access, and chasing blockers with other teams.",
+        "Organise on-call for the busy periods, such as the Black Friday weekend rota, and take a shift myself.",
+        "Storefront work across the brands: how prices appear on product pages and in the side cart, A/B test winners going live, and a structured-data release (product, review, breadcrumb and FAQ markup, server-rendered static pages, llms.txt).",
+        "Store migrations onto a new commerce platform, including CMS-driven banners and transition assets.",
+        "Took over the demand-planning and shortage-planning tool in a handover. I maintain it and I'm reviewing how it should scale.",
+        "Work on an internal multi-agent workspace where a planner agent hands tasks to specialist agents that call business tools through MCP, plus an agent that triages A/B test feedback to shorten the time to approval.",
+        "Before the lead role I worked on React and Next.js storefront performance and moved applications onto AWS EC2 with Docker."
       ],
       "built": [
-        "Lead and mentor the engineers in the Business Support area",
-        "Own technical direction, reviews and delivery for the systems the team runs",
-        "Keep production reliable: incident response, operational fixes and the follow-up work that prevents repeats",
-        "Take part in Trafilea's applied AI initiatives, from evaluating where models help to putting them into real workflows",
-        "Before leading the team, built and optimised React and Next.js frontends and moved applications onto AWS EC2 with Docker"
+        "Run the group day to day: code review and merges, releases, cloud access, and chasing blockers with other teams.",
+        "Organise on-call for the busy periods, such as the Black Friday weekend rota, and take a shift myself.",
+        "Storefront work across the brands: how prices appear on product pages and in the side cart, A/B test winners going live, and a structured-data release (product, review, breadcrumb and FAQ markup, server-rendered static pages, llms.txt).",
+        "Store migrations onto a new commerce platform, including CMS-driven banners and transition assets.",
+        "Took over the demand-planning and shortage-planning tool in a handover. I maintain it and I'm reviewing how it should scale.",
+        "Work on an internal multi-agent workspace where a planner agent hands tasks to specialist agents that call business tools through MCP, plus an agent that triages A/B test feedback to shorten the time to approval.",
+        "Before the lead role I worked on React and Next.js storefront performance and moved applications onto AWS EC2 with Docker."
       ],
       "decisions": [
         {
-          "title": "Public detail is limited",
-          "body": "This is employer work. I describe the shape of the work here, not internal systems, data or results."
+          "title": "One routing layer for AI models",
+          "body": "The team's coding tools (Cursor, Claude Code, Codex) and our own services reach models through OpenRouter rather than separate vendor contracts. We choose the model and which providers may run it, new models can be enabled on request, and spend sits in one place. It also gets us out of a single-vendor enterprise contract."
+        },
+        {
+          "title": "Agents should say what failed",
+          "body": "When an agent can't finish a step, a vague answer is worse than an error. We now ask agents to report exactly which call failed and what they tried. While doing this I found a tool integration that broke the planner whenever it failed, and fixed it so one bad tool no longer takes the whole run down."
+        },
+        {
+          "title": "Find the traffic before scaling the database",
+          "body": "A reviews endpoint was slowing Postgres for seconds at a time. Our storefront only ever asks for five reviews a page; the slow requests asked for a hundred, hundreds of pages deep. They were scrapers, not customers, which made it a rate-limiting problem at the edge rather than a database one."
         }
       ],
       "limits": [
-        "Specific outcomes, metrics and internal architecture are confidential and are not published here."
+        "Internal systems, data and results stay private. What's here is the kind of work and the decisions, described in general terms."
       ],
       "evidence": [],
       "stack": [
@@ -477,11 +486,11 @@
   "commonQuestions": [
     {
       "question": "What has Raffay shipped?",
-      "answer": "Finly (2025 to now) is an AI expense tracker for iPhone and Android with voice entry, receipt scanning, PDF and CSV statement import and an assistant that confirms before it writes. Investolio (2026 to now, in beta) is a dividend and portfolio tracker. Reelife (June 2023 to now) is a Shopify app built with a Remix frontend and the Shopify Billing API. He also leads engineering at Trafilea, and worked at Planto and Netsol."
+      "answer": "Finly: An expense tracker for iPhone and Android. Type, speak or photograph a purchase. Investolio: A portfolio and dividend tracker, in beta. Reelife: A Shopify app built with Remix and the Shopify Billing API. He also leads engineering at Trafilea, and worked at Planto and Netsol."
     },
     {
       "question": "What’s his experience with AI in production?",
-      "answer": "Finly runs LLM features in production: voice entry with Whisper, receipt scanning with a vision model that returns draft transactions, PDF and CSV statement import, and a tool-calling assistant that confirms before it writes. It uses OpenAI and Anthropic models behind a Node API. He writes about it on the Tiercel journal, including receipt scanning in production and assistants that confirm before they write."
+      "answer": "Finly's assistant can add expenses and change budgets, but the model never writes anything itself. The server holds each change behind a five-minute token until you tap confirm. Type, speak or photograph a purchase. He writes about it on the Tiercel journal, including receipt scanning in production and assistants that confirm before they write."
     },
     {
       "question": "What is Tiercel?",
@@ -493,7 +502,7 @@
     },
     {
       "question": "Where has he worked?",
-      "answer": "Trafilea (July 2022 to present, Lahore, remote) as Technical Lead, Business Support. Planto Ltd. in Hong Kong SAR (April to October 2022) as Senior Frontend Engineer. Netsol Technologies in Lahore (January 2021 to April 2022) as Senior Software Engineer. Power Information Technology Company in Lahore (April 2019 to December 2020) as a Software Engineer. Since 2026 he is also the founder of Tiercel."
+      "answer": "Trafilea (July 2022 to present, Lahore, remote): Tech lead for the Business Support engineering group. Planto Ltd. in Hong Kong SAR (April to October 2022) as Senior Frontend Engineer. Netsol Technologies in Lahore (January 2021 to April 2022) as Senior Software Engineer. Power Information Technology Company in Lahore (April 2019 to December 2020) as a Software Engineer. Since 2026 he is also the founder of Tiercel."
     },
     {
       "question": "Where did he study?",
