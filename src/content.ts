@@ -72,6 +72,8 @@ export type Project = {
   contribution?: string[]
   /** Concrete architecture or product decisions and their trade-offs. */
   decisions?: { title: string; body: string }[]
+  /** Selected projects within a broader role. */
+  projects?: { title: string; body: string }[]
   /** Unresolved questions or limitations. */
   limits?: string[]
   /** Publicly accessible sources for this case study. */
@@ -362,7 +364,7 @@ export const PROJECTS: Project[] = [
     role: 'Built end to end',
     status: { label: 'In beta', live: false },
     href: INVESTOLIO_URL,
-    hrefLabel: 'tiercel.io/products/investolio',
+    hrefLabel: 'tiercel.io',
     platforms: 'Not published',
     problem: [
       "Dividend investors want to know what they'll be paid and when. Answering that takes prices, dividend history and exchange rates, and market-data APIs charge for all three.",
@@ -473,7 +475,7 @@ export const PROJECTS: Project[] = [
     display: 'Trafilea',
     tagline: 'Tech lead for the Business Support engineering group.',
     homeSummary:
-      "I lead the Business Support engineering group: reviews, releases, on-call and unblocking people. Day to day that means storefront and SEO work across several brands, store migrations, a demand-planning tool I inherited, and the agents we've started putting into real workflows.",
+      'I lead the Business Support engineering group and much of our applied AI work: an agentic CRO system in production, the reliability of our multi-agent platform, and getting Shapermint ready for AI shopping agents. Plus the storefront, releases and on-call across several brands.',
     kind: 'employer',
     period: 'July 2022 – present',
     role: 'Technical Lead, Business Support',
@@ -487,7 +489,38 @@ export const PROJECTS: Project[] = [
     outcomes: [],
     caseStatus: 'Employer work · Technical Lead since 2025',
     problemStatement: TRAFILEA_PROBLEM,
-    contribution: TRAFILEA_CONTRIBUTION,
+    contribution: [
+      ...TRAFILEA_CONTRIBUTION,
+      'Set up a separate repository where designers and stakeholders build landing pages with AI tools, published on the storefront without touching the main codebase. The first winning funnel built this way went live in 2026.',
+      'Lead incident fixes on the storefront, for example a promotion bug where conflicting tags meant main funnels stopped receiving a gift pack.',
+      "Ran the pilot that moved the team's AI coding tools onto a model router, starting with open-weight models such as DeepSeek and GLM alongside the usual commercial ones.",
+    ],
+    projects: [
+      {
+        title: 'Letting AI shopping agents buy directly',
+        body: "Retailers have started opening their stores to AI agents that shop on a customer's behalf. I was asked to lead Shapermint's work on this: finding the gaps between our storefront and what these agents need, and making the store something an agent can browse and buy from directly.",
+      },
+      {
+        title: 'Agentic CRO in production',
+        body: 'A set of agents that takes a conversion idea from feedback through to an approved, buildable test spec, with a person approving each step. I built and shipped the production version. Later runs got noticeably faster and stopped producing agent errors, and when an approved step is revised, the work built on the old version is flagged as out of date.',
+      },
+      {
+        title: 'Keeping a multi-agent platform up',
+        body: "The company's agent workspace has a planner that hands work to specialist agents, each with its own tools. Most failures were in the plumbing rather than the models: a tool connection that returned 404 and took down every planner turn, or agents loaded with more tools than a model provider accepts. I fixed the planner failure and work on the limits and monitoring that catch these early.",
+      },
+      {
+        title: 'Why some agent sessions cost too much',
+        body: "Some long sessions were far more expensive than they should have been. Each new user message was being appended to the system prompt, so the provider's prompt cache could never be reused. The fix is to keep the system prompt stable and add new messages to the conversation instead, so the cache can be reused.",
+      },
+      {
+        title: 'Apps and attribution for a creator programme',
+        body: "iOS and Android apps for the company's creator programme, a leaderboard, configurable reports for admins, and attributing static image ads to the creator who made them.",
+      },
+      {
+        title: "Forecasting colours that don't exist yet",
+        body: "In the demand-planning tool, the colour and size mix was forecasting sales for colours that hadn't launched. New colours now have an effective-from month, so the mix only forecasts what is actually on sale.",
+      },
+    ],
     decisions: [
       {
         title: 'One routing layer for AI models',
