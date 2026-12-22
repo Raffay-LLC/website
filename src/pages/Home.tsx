@@ -44,7 +44,7 @@ function Hero() {
           />
           <div>
             <h2 id="focus-h" className="home-focus-label mono">
-              Current focus
+              What I'm working on
             </h2>
             <ul className="home-focus-list">
               {PROFILE.focus.map((item) => (
@@ -79,8 +79,9 @@ function Featured() {
                 <a href={entry.href}>{entry.title}</a>
               </h3>
               <p className="home-featured-summary">
-                How the Finly assistant proposes structured changes and waits for the user to confirm before it writes
-                anything to their data.
+                Finly's assistant can add expenses and change budgets, but the model never writes anything itself. The
+                server holds each change behind a five-minute token until you tap confirm. Includes the production bug
+                where a model faked its own confirmation card.
               </p>
               <p className="home-featured-related">
                 <a href="/work/finly">Related: Finly case study</a>
@@ -108,7 +109,7 @@ function ProjectRow({ project }: { project: Project }) {
         <p className="home-work-name">{project.display}</p>
         <p className="home-work-status mono">{project.caseStatus ?? project.status.label}</p>
       </div>
-      <p className="home-work-summary">{project.tagline}</p>
+      <p className="home-work-summary">{project.homeSummary ?? project.tagline}</p>
       <p className="home-work-links">
         <a href={`/work/${project.slug}`}>
           Read the case study<span className="sr-only">: {project.display}</span>
@@ -164,8 +165,9 @@ function Experiments() {
           Research and experiments
         </h2>
         <p className="home-prose">
-          I'm investigating how to evaluate and operate AI agents in real business workflows. Finished experiments will
-          be published here with their question, method, data and limits.
+          I'm setting up small, repeatable tests of how agents behave on ordinary business tasks: pulling numbers,
+          updating records, handing work to each other. Nothing is finished yet. When something is, it goes here with the
+          method and the data, including what didn't work.
         </p>
         <ul className="home-exp-list">
           {PROFILE.focus.map((item, index) => (
@@ -175,7 +177,7 @@ function Experiments() {
             </li>
           ))}
         </ul>
-        <p className="home-muted mono">No experiment write-ups are published yet.</p>
+        <p className="home-muted mono">Nothing published here yet.</p>
       </div>
     </section>
   )
@@ -248,9 +250,10 @@ function About() {
           About
         </h2>
         <p className="home-prose">
-          Raffay Sajjad is Technical Lead, Business Support at Trafilea, where he has worked since July 2022 and has led
-          the team since 2025. He is also the founder of Tiercel, founded in 2026, and works from Lahore, Pakistan, with
-          a background in full-stack engineering and frontend depth. He holds an MS in Computer Science from LUMS (2022).
+          I've been writing software professionally since 2019. I started on web frontends (React, Next.js, Remix) and
+          gradually took on whole products, backend and infrastructure included. I joined Trafilea in July 2022 and have
+          led the Business Support group since 2025. In 2026 I started Tiercel to ship products of my own. I have an MS
+          in Computer Science from LUMS and live in Lahore.
         </p>
 
         <section id="experience" className="home-about-block" aria-labelledby="experience-h">
@@ -293,7 +296,7 @@ function About() {
 
         <div id="now" className="home-about-block">
           <h3 className="home-h3">Now</h3>
-          <p>Right now I'm focused on:</p>
+          <p>Right now:</p>
           <ul className="home-now-list">
             {PROFILE.focus.map((item) => (
               <li key={item}>{item}</li>
@@ -351,7 +354,9 @@ function Contact() {
         <h2 id="contact-h" className="home-h2">
           Contact
         </h2>
-        <p className="home-prose">Email is the best way to reach me.</p>
+        <p className="home-prose">
+          Email works best. I'm happy to talk about engineering, agents in production, or anything on this site.
+        </p>
         <p className="home-contact-email">
           <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
           <CopyButton text={PROFILE.email} />
