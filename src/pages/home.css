@@ -30,15 +30,6 @@
   overflow-wrap: anywhere;
 }
 
-.home a {
-  color: var(--accent);
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-}
-
-.home a:hover {
-  text-decoration-color: currentColor;
-}
-
 .home :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -128,6 +119,7 @@
 }
 
 .home-hero-link {
+  color: var(--ink);
   font-weight: 500;
   padding: 8px 0;
 }
@@ -214,6 +206,7 @@
 
 .home-featured-title {
   margin-top: 10px;
+  color: var(--ink);
   font-family: var(--display);
   font-weight: 450;
   font-size: clamp(1.55rem, 1.1rem + 1.6vw, 2.35rem);
@@ -223,14 +216,17 @@
 }
 
 .home-featured-title a {
+  color: var(--ink);
   text-decoration: none;
 }
 
 .home-featured-title a:hover,
 .home-featured-title a:focus-visible {
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
+  text-decoration-color: var(--accent);
 }
 
 .home-featured-summary {
@@ -241,7 +237,34 @@
 
 .home-featured-related {
   margin-top: 16px;
-  font-size: 0.95rem;
+}
+
+.home-featured-related a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.home-featured-related a::after {
+  content: '→';
+  display: inline-block;
+  transition: transform 0.15s var(--ease);
+}
+
+.home-featured-related a:hover,
+.home-featured-related a:focus-visible {
+  color: var(--accent);
+}
+
+.home-featured-related a:hover::after,
+.home-featured-related a:focus-visible::after {
+  transform: translateX(2px);
 }
 
 /* Work ---------------------------------------------------------------- */
@@ -269,22 +292,44 @@
   gap: 6px 32px;
   padding: 20px 0 22px;
   border-bottom: 1px solid var(--rule);
+  transition: border-color 0.15s;
 }
 
-@media (min-width: 840px) {
+.home-work-row:hover {
+  border-color: var(--ink-2);
+}
+
+@media (min-width: 900px) {
   .home-work-row {
-    grid-template-columns: minmax(0, 190px) minmax(0, 1fr) minmax(0, 220px);
+    grid-template-columns: minmax(0, 210px) minmax(0, 1fr) minmax(0, 230px);
     align-items: baseline;
+    gap: 6px 36px;
+    padding-block: 28px;
   }
 }
 
 .home-work-name {
+  color: var(--ink);
   font-family: var(--display);
   font-size: 1.55rem;
   font-weight: 420;
   line-height: 1.15;
   letter-spacing: -0.015em;
   font-variation-settings: 'opsz' 60;
+}
+
+.home-work-name a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-work-name a:hover,
+.home-work-name a:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--accent);
 }
 
 .home-work-status {
@@ -297,23 +342,62 @@
 }
 
 .home-work-summary {
-  color: var(--ink-2);
+  max-width: 60ch;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.55;
 }
 
 .home-work-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 0.95rem;
+  align-items: baseline;
+  gap: 8px 18px;
 }
 
-.home-work-ext {
-  color: var(--ink-2) !important;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+.home-work-links a,
+.home-more a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
 }
 
-.home-work-ext:hover {
-  color: var(--accent) !important;
+.home-work-links a::after {
+  content: '→';
+  display: inline-block;
+  transition: transform 0.15s var(--ease);
+}
+
+.home-work-links a[href^='http']::after {
+  content: '↗';
+}
+
+.home-work-links a:hover,
+.home-work-links a:focus-visible,
+.home-more a:hover,
+.home-more a:focus-visible {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.home-work-links a:hover::after,
+.home-work-links a:focus-visible::after {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-work-links a:hover::after,
+  .home-work-links a:focus-visible::after,
+  .home-featured-related a:hover::after,
+  .home-featured-related a:focus-visible::after {
+    transform: none;
+  }
 }
 
 /* Experiments --------------------------------------------------------- */
@@ -384,6 +468,7 @@
 .home-writing-title {
   flex: 1 1 16rem;
   min-width: 0;
+  color: var(--ink);
   font-family: var(--display);
   font-size: clamp(1.15rem, 2.6vw, 1.35rem);
   line-height: 1.25;
@@ -394,9 +479,11 @@
 
 .home-writing-title:hover,
 .home-writing-title:focus-visible {
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
+  text-decoration-color: var(--accent);
 }
 
 .home-writing-kind,
@@ -544,10 +631,6 @@
   font-size: 0.78rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-.home .copy-btn.is-done {
-  color: var(--accent);
 }
 
 .home-socials {

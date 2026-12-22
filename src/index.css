@@ -122,12 +122,16 @@ a {
   color: inherit;
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition:
+    text-decoration-color 0.15s,
+    color 0.15s;
 }
 
 a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--accent);
+  color: var(--accent);
 }
 
 button {
@@ -255,6 +259,12 @@ button {
   font-variation-settings: 'opsz' 36;
 }
 
+.brand:hover,
+.brand:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .brand-mark {
   width: 12px;
   height: 12px;
@@ -286,7 +296,7 @@ button {
 
 .nav a[aria-current='page'] {
   color: var(--ink);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 @media (min-width: 760px) {

@@ -56,14 +56,17 @@
 }
 
 .wr-featured-title a {
+  color: var(--ink);
   text-decoration: none;
 }
 
 .wr-featured-title a:hover,
 .wr-featured-title a:focus-visible {
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
+  text-decoration-color: var(--accent);
 }
 
 .wr-featured-summary {
@@ -99,6 +102,7 @@
 .wr-item-title {
   flex: 1 1 16rem;
   min-width: 0;
+  color: var(--ink);
   font-family: var(--display);
   font-size: clamp(1.15rem, 2.6vw, 1.35rem);
   line-height: 1.25;
@@ -110,9 +114,11 @@
 
 .wr-item-title:hover,
 .wr-item-title:focus-visible {
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
+  text-decoration-color: var(--accent);
 }
 
 .wr-item-kind,
@@ -300,7 +306,7 @@
 .wr-quote {
   margin: 1.6em 0;
   padding-left: 18px;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--ink-2);
   font-family: var(--display);
   font-size: 1.3rem;
   line-height: 1.45;
