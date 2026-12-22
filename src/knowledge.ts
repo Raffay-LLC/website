@@ -11,6 +11,7 @@ import {
   WRITING,
   type Span,
 } from './content'
+import { ARTICLES } from './writing'
 
 function plain(spans: Span[]): string {
   return spans.map((s) => (typeof s === 'string' ? s : s.text)).join('')
@@ -22,6 +23,20 @@ function plain(spans: Span[]): string {
  * netlify/functions/knowledge.json), so answers cannot drift from the page.
  */
 export function buildKnowledge() {
+  const publishedArticles = ARTICLES.filter((article) => article.status === 'published').map(
+    (article) => ({
+      slug: article.slug,
+      title: article.title,
+      summary: article.summary,
+      published: article.published,
+      updated: article.updated,
+      category: article.category,
+      tags: article.tags,
+      kind: article.kind,
+      url: `${SITE.url}/writing/${article.slug}`,
+    }),
+  )
+
   return {
     generatedFrom: 'src/content.ts',
     person: {
@@ -86,6 +101,7 @@ export function buildKnowledge() {
       publisher: w.publisher,
       kind: w.kind,
     })),
+    ...(publishedArticles.length > 0 ? { articles: publishedArticles } : {}),
     commonQuestions: QA_LIST.map((q) => ({
       question: q.question,
       answer: q.answer,

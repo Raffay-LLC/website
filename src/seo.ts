@@ -6,13 +6,17 @@ import {
   SITE,
   type Project,
 } from './content'
+import { ARTICLES, WRITING_INTRO, articleBySlug } from './writing'
+import type { Article } from './writing/types'
 
 export type RouteMeta = {
   route: string
   title: string
   description: string
   canonical: string
-  ogType: 'profile' | 'article'
+  ogType: 'profile' | 'article' | 'website'
+  article?: { published: string; updated?: string; author: string }
+  noindex?: boolean
 }
 
 const HOME_DESCRIPTION =
@@ -23,7 +27,37 @@ export function projectFor(route: string): Project | undefined {
   return m ? PROJECTS.find((p) => p.slug === m[1]) : undefined
 }
 
+export function articleFor(route: string): Article | undefined {
+  if (!route.startsWith('/writing/')) return undefined
+  return articleBySlug(route.slice('/writing/'.length))
+}
+
 export function routeMeta(route: string): RouteMeta {
+  if (route === '/writing') {
+    return {
+      route,
+      title: `Writing — ${PROFILE.name}`,
+      description: WRITING_INTRO,
+      canonical: `${SITE.url}/writing`,
+      ogType: 'website',
+    }
+  }
+  const article = articleFor(route)
+  if (article) {
+    return {
+      route,
+      title: `${article.title} — ${PROFILE.name}`,
+      description: article.summary,
+      canonical: `${SITE.url}/writing/${article.slug}`,
+      ogType: 'article',
+      article: {
+        published: article.published,
+        updated: article.updated,
+        author: article.author,
+      },
+      noindex: article.status === 'draft',
+    }
+  }
   const project = projectFor(route)
   if (project) {
     return {
@@ -54,9 +88,11 @@ export function headTags(route: string): { title: string; meta: string } {
   const lines = [
     `<meta name="description" content="${esc(m.description)}" />`,
     `<meta name="author" content="${esc(PROFILE.name)}" />`,
-    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+    ...(m.noindex
+      ? [`<meta name="robots" content="noindex" />`]
+      : [`<meta name="robots" content="index, follow, max-image-preview:large" />`]),
     `<link rel="canonical" href="${m.canonical}" />`,
-    `<meta property="og:type" content="${m.ogType === 'profile' ? 'profile' : 'article'}" />`,
+    `<meta property="og:type" content="${m.ogType}" />`,
     `<meta property="og:url" content="${m.canonical}" />`,
     `<meta property="og:site_name" content="${esc(PROFILE.name)}" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
@@ -66,6 +102,15 @@ export function headTags(route: string): { title: string; meta: string } {
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${esc(imageAlt)}" />`,
     `<meta property="og:locale" content="en_US" />`,
+    ...(m.article
+      ? [
+          `<meta property="article:published_time" content="${m.article.published}" />`,
+          ...(m.article.updated
+            ? [`<meta property="article:modified_time" content="${m.article.updated}" />`]
+            : []),
+          `<meta property="article:author" content="${esc(m.article.author)}" />`,
+        ]
+      : []),
     ...(m.ogType === 'profile'
       ? [
           `<meta property="profile:first_name" content="Raffay" />`,
@@ -149,6 +194,48 @@ const CATEGORY: Record<string, string> = {
 }
 
 export function buildJsonLd(route: string): object[] {
+  if (route === '/writing') {
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Blog',
+        name: `Writing — ${PROFILE.name}`,
+        url: `${SITE.url}/writing`,
+        description: WRITING_INTRO,
+        blogPost: ARTICLES.map((article) => ({
+          '@type': 'BlogPosting',
+          headline: article.title,
+          description: article.summary,
+          datePublished: article.published,
+          dateModified: article.updated ?? article.published,
+          url: `${SITE.url}/writing/${article.slug}`,
+        })),
+      },
+    ]
+  }
+
+  const article = articleFor(route)
+  if (article) {
+    const url = `${SITE.url}/writing/${article.slug}`
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: article.title,
+        description: article.summary,
+        datePublished: article.published,
+        dateModified: article.updated ?? article.published,
+        author: {
+          '@type': 'Person',
+          name: article.author,
+          url: `${SITE.url}/`,
+        },
+        mainEntityOfPage: url,
+        url,
+      },
+    ]
+  }
+
   const project = projectFor(route)
   if (!project) {
     return [
