@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { KIND_LABEL, formatDate } from '../writing'
+import { Diagram } from '../writing/diagrams'
 import { renderInline } from '../writing/inline'
 import type { Article as ArticleData, Block } from '../writing/types'
 import '../writing/writing.css'
@@ -88,6 +89,40 @@ function renderBlock(block: Block, index: number): ReactNode {
             height={block.height}
             loading="lazy"
           />
+          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+        </figure>
+      )
+    case 'diagram':
+      return (
+        <figure key={index} className="wr-figure wr-diagram">
+          <div className="wr-scroll" role="region" aria-label={`Diagram: ${block.alt}`} tabIndex={0}>
+            <Diagram name={block.name} alt={block.alt} />
+          </div>
+          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+        </figure>
+      )
+    case 'terminal':
+      return (
+        <figure key={index} className="wr-figure wr-term">
+          <div className="wr-term-bar" aria-hidden="true">
+            <span className="wr-term-dots">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>{block.title}</span>
+          </div>
+          <div className="wr-scroll" role="region" aria-label={`Terminal: ${block.title}`} tabIndex={0}>
+            <pre>
+              {block.lines.map((line, i) => (
+                <span key={i} className={`wr-term-${line.kind ?? 'out'}`}>
+                  {line.kind === 'cmd' ? '$ ' : ''}
+                  {line.text}
+                  {'\n'}
+                </span>
+              ))}
+            </pre>
+          </div>
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       )

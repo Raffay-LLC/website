@@ -34,14 +34,24 @@ const article: Article = {
       text: "The sentence the user saw said nothing. The workflow log said a lot more:",
     },
     {
-      type: 'code',
-      lang: 'text',
-      code: '[router] @planner failed: Child Workflow execution failed — Activity task failed —\n         mcp connection lookup for planner (project-tool) failed: registry replied 404\n[turn.failed] Something went wrong while it was working.',
+      type: 'terminal',
+      title: 'workflow log · dev',
+      lines: [
+        { kind: 'err', text: '[router] @planner failed: Child Workflow execution failed — Activity task failed —' },
+        { kind: 'err', text: '         mcp connection lookup for planner (project-tool) failed: registry replied 404' },
+        { text: '[turn.failed] Something went wrong while it was working.' },
+      ],
       caption: 'Read from the bottom up: the user, then the router, then the activity that actually knew.',
     },
     {
       type: 'p',
       text: "That is three systems deep. The user gets a friendly line. The router knows the planner's child workflow failed. Only the activity knows why: before it reads the request, the planner looks up its connection to a project-management MCP server, and the registry answers that the server does not exist. The planner never got as far as thinking.",
+    },
+    {
+      type: 'diagram',
+      name: 'error-layers',
+      alt: 'Three layers of the same error. The activity passed up the full cause: the connection lookup for the planner failed because the registry replied 404, which names the agent, the server and the status. The router passed up only that the planner\'s child workflow failed. The user saw only: Something went wrong while it was working. A bar for each layer shows the information that survived shrinking from full, to which agent, to nothing useful.',
+      caption: 'The same failure at each layer. Every hop summarised it, and every summary threw information away.',
     },
     {
       type: 'p',
@@ -77,6 +87,12 @@ const article: Article = {
     {
       type: 'p',
       text: "So a stale entry did not break one feature. It broke the front door, for everyone, from the moment the earlier change deployed.",
+    },
+    {
+      type: 'diagram',
+      name: 'front-door',
+      alt: 'Every request enters the planner. At the start of each turn the planner resolves its tools, including a project-tool server marked load: always. The registry answers 404, so the turn fails before the planner reads the request. The three specialists behind it, a page reader, marketing analytics and a test designer, are never reached.',
+      caption: 'One eagerly loaded tool the planner rarely needs, failing at the start of every turn, in front of everything else.',
     },
     { type: 'h2', text: 'The fix, and the one I refused to write', id: 'fix' },
     {

@@ -27,3 +27,9 @@ Every research article states, in order: the question, the baseline, the method,
 ## Privacy
 
 `drafts/` is committed to a public repository. A draft in this repo is visible to anyone with access to the repository, even though production builds never include it. Truly private drafts must be kept outside the repository.
+
+## Diagrams and terminal figures
+
+- `{ type: 'diagram', name, alt, caption }` renders an inline SVG from `src/writing/diagrams.tsx`. Diagrams use the page's colour tokens and fonts, so they follow light and dark mode. To add one, draw a component there and add its key to `src/writing/diagram-names.ts`. The `alt` text must describe everything the diagram shows.
+- `{ type: 'terminal', title, lines, caption }` renders log or shell output as a terminal figure. Each line has `text` and an optional `kind`: `cmd` (shown with a `$` prompt), `out` (the default), `err` or `dim`. Use it for real output with names already sanitised. Use `code` blocks for source code.
+- Never use screenshots of internal tools. Redraw the idea as a diagram instead.

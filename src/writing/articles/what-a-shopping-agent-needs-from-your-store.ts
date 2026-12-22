@@ -56,14 +56,10 @@ const article: Article = {
     },
     { type: 'h2', text: 'Three steps, and where stores fail', id: 'three-steps' },
     {
-      type: 'table',
-      caption: 'How an agent gets from a question to an order',
-      head: ['Step', 'What the agent reads', 'What you control'],
-      rows: [
-        ['Find', 'Search indexes built by crawlers, and product feeds you submit', 'robots.txt, crawlable URLs, feed quality'],
-        ['Understand', 'Your product page HTML and its structured data, often without running JavaScript', 'Server-rendered content, JSON-LD, page weight, consistency'],
-        ['Buy', 'A checkout API on your side, called by the agent platform', 'Protocol integration, offer logic, payment handling'],
-      ],
+      type: 'diagram',
+      name: 'find-understand-buy',
+      alt: 'Three steps from a question to an order. Find: the agent reads crawled indexes and product feeds; you control robots.txt, URLs and feed quality. Understand: the agent reads page HTML and JSON-LD, often without JavaScript; you control rendering, markup and consistency. Buy: the agent calls a checkout API on your side; you control protocol integration and offer logic. Find and Understand are bracketed as cheap to fix and where most stores fail. Buy is limited to approved merchants and built on the first two.',
+      caption: 'How an agent gets from a question to an order, and what you control at each step.',
     },
     {
       type: 'p',
@@ -83,13 +79,15 @@ const article: Article = {
       text: "So treat page weight as an access problem, not just a speed problem. The quickest test takes a minute:",
     },
     {
-      type: 'code',
-      lang: 'bash',
-      code: String.raw`# Raw HTML size, as an agent downloads it
-curl -sL https://your-store.com/products/some-product | wc -c
-
-# Is the price in the HTML at all, before any JavaScript runs?
-curl -sL https://your-store.com/products/some-product | grep -o '79\.00' | head -1`,
+      type: 'terminal',
+      title: 'terminal',
+      lines: [
+        { kind: 'dim', text: '# Raw HTML size, as an agent downloads it' },
+        { kind: 'cmd', text: 'curl -sL https://your-store.com/products/some-product | wc -c' },
+        { kind: 'dim', text: '' },
+        { kind: 'dim', text: '# Is the price in the HTML at all, before any JavaScript runs?' },
+        { kind: 'cmd', text: String.raw`curl -sL https://your-store.com/products/some-product | grep -o '79\.00' | head -1` },
+      ],
       caption: 'If the price, variants, shipping line or reviews are missing from the raw HTML, an agent that does not render JavaScript will not see them.',
     },
     { type: 'h2', text: 'Structured data that answers the buyer’s questions', id: 'structured-data' },
@@ -171,6 +169,12 @@ curl -sL https://your-store.com/products/some-product | grep -o '79\.00' | head 
     {
       type: 'p',
       text: "Appearing in agent search and contributing to model training are separate business decisions, and your robots.txt should make them separately. One detail catches people: a crawler follows only the most specific group that names it. If you give OAI-SearchBot its own group, it ignores your rules under `User-agent: *`, including the ones keeping it out of checkout.",
+    },
+    {
+      type: 'diagram',
+      name: 'robots-trap',
+      alt: 'A robots.txt with two groups. The first names OAI-SearchBot and only says Allow: /. The second, User-agent: *, disallows /cart, /checkout and /account. OAI-SearchBot follows only the most specific group that names it, so it reads the first group and ignores the second. The result: /checkout is open to it. The fix is to repeat the Disallow lines inside every named group.',
+      caption: 'The most common robots.txt mistake once you start naming AI crawlers.',
     },
     {
       type: 'code',

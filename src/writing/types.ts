@@ -1,3 +1,5 @@
+import type { DiagramName } from './diagram-names'
+
 export type ArticleKind = 'experiment' | 'technical-note' | 'analysis' | 'commentary'
 export type Block =
   | { type: 'p'; text: string } // inline: [label](https://…) and `code` only
@@ -9,6 +11,12 @@ export type Block =
   | { type: 'table'; caption: string; head: string[]; rows: string[][] }
   | { type: 'figure'; src: string; alt: string; caption?: string; width: number; height: number }
   | { type: 'note'; text: string }
+  | { type: 'diagram'; name: DiagramName; alt: string; caption?: string } // inline SVG from src/writing/diagrams.tsx
+  | { type: 'terminal'; title: string; lines: TerminalLine[]; caption?: string } // plain text, no inline markup
+export interface TerminalLine {
+  text: string
+  kind?: 'cmd' | 'out' | 'err' | 'dim' // default 'out'
+}
 export interface Reference {
   title: string
   href: string

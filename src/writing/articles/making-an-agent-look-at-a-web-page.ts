@@ -40,24 +40,14 @@ const article: Article = {
     },
     { type: 'h2', text: 'What broke, in order', id: 'timeline' },
     {
-      type: 'table',
-      caption: 'Every failure between “agent published” and “agent returns a screenshot”',
-      head: ['#', 'What broke', 'Where it lived'],
-      rows: [
-        ['1', 'Gateway rejected the agent name before it ran', 'Deployment config'],
-        ['2', 'Model call failed on an invalid fallback credential', 'Provider config'],
-        ['3', 'Cart instructions required the one action the request filter blocks', 'Prompt vs. code'],
-        ['4', "Tool description contradicted the agent's instructions", 'Prompt vs. prompt'],
-        ['5', 'Page address not checked against the store in the request', 'Configuration'],
-        ['6', 'Ordinary product pages refused as “too large”', 'Tool limits'],
-        ['7', 'Provider rejected the tool schema; the planner reported it as a browser failure', 'Provider contract'],
-        ['8', 'Room advertised a tool with no handler behind it', 'Tool registry'],
-        ['9', 'Retries ended the conversation on an assistant turn', 'Provider adapter'],
-      ],
+      type: 'diagram',
+      name: 'capture-joins',
+      alt: 'The path of a capture request, from the planner through the gateway to the worker, then to the model provider API on one side and the browser and page reader, then the store page, on the other. Nine numbered failures are pinned to the joins. 1, between planner and gateway: the gateway rejected the agent name. 2, 7 and 9, between the worker and the model provider: a fallback credential that was no longer valid, a tool schema the provider rejected, and a conversation that ended on an assistant turn. 3 and 4, inside the worker: instructions that required an action the code filter blocks, and a tool description that contradicted the instructions. 8, at the tool registry: a tool listed with no handler. 5 and 6, between the page reader and the store page: a page not checked against the store in the request, and real pages refused as too large. The model provider box notes that the model itself had no failures.',
+      caption: 'Every failure between “agent published” and “agent returns a screenshot”, pinned to where it lived.',
     },
     {
       type: 'p',
-      text: "Read the right-hand column. Not one row says “model”. Every failure lived at a join: between the gateway and the worker, the prompt and the code, our schema and the provider's, the URL and the store. If you are building anything with an orchestrator, specialists and tools that touch real systems, you have the same joins, and I'd bet on finding some of these in them.",
+      text: "Look at where the pins sit. None of them is on the model. Every failure lived at a join: between the gateway and the worker, the prompt and the code, our schema and the provider's, the URL and the store. If you are building anything with an orchestrator, specialists and tools that touch real systems, you have the same joins, and I'd bet on finding some of these in them.",
     },
     { type: 'h2', text: 'Each fix exposed the next hop', id: 'next-hop' },
     {
@@ -65,9 +55,12 @@ const article: Article = {
       text: "The first failure was the plainest. The agent was published to run on the gateway, the gateway accepts a fixed list of agent names, and this one was not on it:",
     },
     {
-      type: 'code',
-      lang: 'text',
-      code: "Orchestrator create run failed (400): payload.agent: Invalid enum value.\nExpected 'orchestrator' | 'agent-a' | … , received 'page-capture'",
+      type: 'terminal',
+      title: 'gateway · create run',
+      lines: [
+        { kind: 'err', text: 'Orchestrator create run failed (400): payload.agent: Invalid enum value.' },
+        { kind: 'err', text: "Expected 'orchestrator' | 'agent-a' | … , received 'page-capture'" },
+      ],
     },
     {
       type: 'p',
@@ -111,9 +104,9 @@ const article: Article = {
       text: "The tool's input schema was a discriminated union: a product page needs a URL, a cart page doesn't. Our registry accepted it. Anthropic's API did not:",
     },
     {
-      type: 'code',
-      lang: 'text',
-      code: 'input_schema does not support oneOf, allOf, or anyOf at the top level',
+      type: 'terminal',
+      title: 'model provider · 400 response',
+      lines: [{ kind: 'err', text: 'input_schema does not support oneOf, allOf, or anyOf at the top level' }],
     },
     {
       type: 'p',
@@ -138,9 +131,13 @@ const article: Article = {
       text: "The last failure of the week had the same shape. The lead CRO agent crashed twice in twenty seconds in production:",
     },
     {
-      type: 'code',
-      lang: 'text',
-      code: 'This model does not support assistant message prefill.\nThe conversation must end with a user message.',
+      type: 'terminal',
+      title: 'production crash log · lead CRO agent',
+      lines: [
+        { kind: 'err', text: 'This model does not support assistant message prefill.' },
+        { kind: 'err', text: 'The conversation must end with a user message.' },
+      ],
+      caption: 'Twice in twenty seconds. The planner then handed the work to a smaller fallback agent.',
     },
     {
       type: 'p',

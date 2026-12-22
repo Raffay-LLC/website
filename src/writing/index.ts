@@ -1,6 +1,7 @@
 import { WRITING } from '../content'
 import { DRAFTS } from 'virtual:drafts'
 import { PUBLISHED } from './articles'
+import { DIAGRAM_NAMES } from './diagram-names'
 import { isSafeUrl } from './inline'
 import type { ArchiveEntry, Article, ArticleKind, Block } from './types'
 
@@ -76,6 +77,8 @@ function textFields(blocks: Block[]): string[] {
         out.push(block.caption, ...block.head, ...block.rows.flat())
         break
       case 'figure':
+      case 'diagram':
+      case 'terminal':
         if (block.caption) out.push(block.caption)
         break
       case 'code':
@@ -190,6 +193,14 @@ export function validateArticles(
           if (!isSafeUrl(block.src)) fail(`unsafe figure src "${block.src}"`)
           if (!block.alt.trim()) fail('figure is missing alt text')
           if (!(block.width > 0) || !(block.height > 0)) fail('figure has invalid dimensions')
+          break
+        case 'diagram':
+          if (!(DIAGRAM_NAMES as readonly string[]).includes(block.name)) fail(`unknown diagram "${block.name}"`)
+          if (!block.alt.trim()) fail('diagram is missing alt text')
+          break
+        case 'terminal':
+          if (!block.title.trim()) fail('terminal is missing a title')
+          if (!Array.isArray(block.lines) || block.lines.length === 0) fail('empty terminal')
           break
         case 'note':
           if (!block.text.trim()) fail('empty note')
