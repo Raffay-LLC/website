@@ -1,160 +1,195 @@
-import { PARTNER, PROFILE, SITE, WRITING, type Project } from '../content'
-import { Arrow, Reveal } from '../components/Bits'
-import { DeviceStack, StatusDot } from '../components/Project'
-import { nextProject, themeVars } from '../lib/project'
-import { MotionToggle } from '../components/Device'
+import { PROJECTS, SITE, WRITING, type Project } from '../content'
+import { CLIPS } from '../clips'
+import { Arrow } from '../components/Bits'
+import { Device, MotionToggle } from '../components/Device'
+import './work.css'
 
 export default function Work({ project }: { project: Project }) {
-  const next = nextProject(project.slug)
+  const projectIndex = PROJECTS.findIndex((p) => p.slug === project.slug)
+  const prev = projectIndex >= 0 ? PROJECTS[(projectIndex - 1 + PROJECTS.length) % PROJECTS.length] : undefined
+  const next = projectIndex >= 0 ? PROJECTS[(projectIndex + 1) % PROJECTS.length] : undefined
   const notes = project.notes
     .map((slug) => WRITING.find((w) => w.slug === slug))
     .filter((w): w is NonNullable<typeof w> => !!w)
+  const evidence = [
+    ...(project.evidence ?? []),
+    ...notes.map((n) => ({ label: n.title, href: n.href ?? `${SITE.notesBase}/${n.slug}` })),
+  ].filter((item, i, all) => all.findIndex((other) => other.href === item.href) === i)
   const hasDevices = project.devices.length > 0
 
   return (
-    <main id="main" className="case">
-      <header className="case-head" style={themeVars(project)}>
-        <div className="wrap case-head-in">
-          <div className="case-head-text">
-            <p className="crumbs mono">
-              <a href="/#work">
-                <Arrow dir="left" /> All work
-              </a>
-            </p>
-            <p className="kicker mono">Case study · {project.period}</p>
-            <h1 className="case-title">{project.display}</h1>
-            <p className="case-tag">{project.tagline}</p>
-            <dl className="case-meta">
+    <main id="main" className="work-page">
+      <div className="work-shell">
+        <nav className="work-crumbs mono" aria-label="Breadcrumb">
+          <a href="/#work">
+            <Arrow dir="left" /> All work
+          </a>
+        </nav>
+
+        <header className="work-head">
+          <p className="work-eyebrow mono">
+            {project.kind} · {project.period}
+          </p>
+          <h1 className="work-title">{project.display}</h1>
+          <p className="work-summary">{project.tagline}</p>
+
+          <dl className="work-meta">
+            <div>
+              <dt className="mono">Role</dt>
+              <dd>{project.role}</dd>
+            </div>
+            {project.caseStatus ? (
               <div>
-                <dt className="mono">Role</dt>
-                <dd>{project.role}</dd>
+                <dt className="mono">Status</dt>
+                <dd>{project.caseStatus}</dd>
               </div>
+            ) : null}
+            {project.stack.length ? (
+              <div>
+                <dt className="mono">Stack</dt>
+                <dd>{project.stack.join(' · ')}</dd>
+              </div>
+            ) : null}
+            {project.platforms ? (
               <div>
                 <dt className="mono">Platforms</dt>
                 <dd>{project.platforms}</dd>
               </div>
-              <div>
-                <dt className="mono">Status</dt>
-                <dd>
-                  <StatusDot live={project.status.live} />
-                  {project.status.label}
-                </dd>
-              </div>
-            </dl>
-            <p>
-              <a className="btn btn-card" href={project.href}>
+            ) : null}
+          </dl>
+
+          {project.href && project.hrefLabel ? (
+            <p className="work-external">
+              <a href={project.href}>
                 {project.hrefLabel} <Arrow dir="up-right" />
               </a>
             </p>
-          </div>
-          {hasDevices ? (
-            <div className="case-media">
-              <DeviceStack project={project} eager />
-              <MotionToggle />
-            </div>
-          ) : project.outcomes.length ? (
-            <dl className="case-stats">
-              {project.outcomes.map((o) => (
-                <div key={o.label}>
-                  <dt>{o.figure}</dt>
-                  <dd>{o.label}</dd>
-                </div>
-              ))}
-            </dl>
           ) : null}
-        </div>
-      </header>
+        </header>
 
-      <div className="wrap case-body">
-        <Reveal as="section" className="case-sec" aria-labelledby="problem-h">
-          <h2 id="problem-h" className="sec-label mono">
-            The problem
-          </h2>
-          <div className="case-prose">
-            {project.problem.map((t) => (
-              <p key={t} className="lede">
-                {t}
-              </p>
-            ))}
-          </div>
-        </Reveal>
-
-        <Reveal as="section" className="case-sec" aria-labelledby="built-h">
-          <h2 id="built-h" className="sec-label mono">
-            {project.kind === 'employer' ? 'What I did' : 'What I built'}
-          </h2>
-          <ul className="built">
-            {project.built.map((b, i) => (
-              <li key={b}>
-                <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-                <p>{b}</p>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-
-        <Reveal as="section" className="case-sec" aria-labelledby="stack-h">
-          <h2 id="stack-h" className="sec-label mono">
-            Stack
-          </h2>
-          <ul className="tags">
-            {project.stack.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-        </Reveal>
-
-        {hasDevices && project.outcomes.length ? (
-          <Reveal as="section" className="case-sec" aria-labelledby="out-h">
-            <h2 id="out-h" className="sec-label mono">
-              Outcomes
+        {project.problemStatement ? (
+          <section className="work-section" aria-labelledby="problem-h">
+            <h2 id="problem-h" className="work-h2">
+              Problem and constraints
             </h2>
-            <dl className="outcomes">
-              {project.outcomes.map((o) => (
-                <div key={o.label}>
-                  <dt>{o.figure}</dt>
-                  <dd>{o.label}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
+            <p className="work-problem">{project.problemStatement}</p>
+          </section>
         ) : null}
 
-        {notes.length ? (
-          <Reveal as="section" className="case-sec" aria-labelledby="notes-h">
-            <h2 id="notes-h" className="sec-label mono">
-              Writing on this
+        {hasDevices ? (
+          <div className="work-media-wrap">
+            <div className="work-media">
+              {project.devices.map((d) => {
+                const clip = CLIPS[d.clip]
+                return (
+                  <figure key={d.clip} className="work-figure">
+                    <Device kind={d.kind} clip={clip} />
+                    <figcaption className="work-caption">{clip.alt}</figcaption>
+                  </figure>
+                )
+              })}
+            </div>
+            <div className="work-media-controls">
+              <MotionToggle />
+            </div>
+          </div>
+        ) : null}
+
+        {project.contribution?.length ? (
+          <section className="work-section" aria-labelledby="contribution-h">
+            <h2 id="contribution-h" className="work-h2">
+              What I did
             </h2>
-            <ul className="notes-list">
-              {notes.map((n) => (
-                <li key={n.slug}>
-                  <a href={`${SITE.notesBase}/${n.slug}`}>
-                    {n.title} <Arrow dir="up-right" />
+            <ul className="work-list">
+              {project.contribution.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {project.decisions?.length ? (
+          <section className="work-section" aria-labelledby="decisions-h">
+            <h2 id="decisions-h" className="work-h2">
+              Decisions and trade-offs
+            </h2>
+            <div className="work-decisions">
+              {project.decisions.map((decision) => (
+                <div key={decision.title} className="work-decision">
+                  <h3>{decision.title}</h3>
+                  <p>{decision.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {project.outcomes.length ? (
+          <section className="work-section" aria-labelledby="results-h">
+            <h2 id="results-h" className="work-h2">
+              Results
+            </h2>
+            <dl className="work-results">
+              {project.outcomes.map((outcome) => (
+                <div key={outcome.label}>
+                  <dt>{outcome.figure}</dt>
+                  <dd>{outcome.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
+
+        {project.limits?.length ? (
+          <section className="work-section" aria-labelledby="limits-h">
+            <h2 id="limits-h" className="work-h2">
+              Limits and open questions
+            </h2>
+            <ul className="work-list">
+              {project.limits.map((limit) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {evidence.length ? (
+          <section className="work-section" aria-labelledby="evidence-h">
+            <h2 id="evidence-h" className="work-h2">
+              Evidence
+            </h2>
+            <ul className="work-links">
+              {evidence.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} target="_blank" rel="noopener">
+                    {item.label} <Arrow dir="up-right" />
                   </a>
                 </li>
               ))}
             </ul>
-          </Reveal>
+          </section>
         ) : null}
 
-        <Reveal as="section" className="case-sec case-next" aria-labelledby="next-h">
-          <h2 id="next-h" className="sec-label mono">
-            Next
-          </h2>
-          <a className="next-link" href={`/work/${next.slug}`} style={themeVars(next)}>
-            <span className="mono">{next.period}</span>
-            <strong>{next.display}</strong>
-            <span>{next.tagline}</span>
-            <Arrow />
-          </a>
-          <p className="case-cta">
-            Building something?{' '}
-            <a href={PARTNER.cta.href}>
-              {PARTNER.cta.text} <Arrow />
-            </a>{' '}
-            or email <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>.
-          </p>
-        </Reveal>
+        {prev && next ? (
+          <nav className="work-pager" aria-label="More case studies">
+            <a
+              className="work-pager-link work-pager-prev"
+              href={`/work/${prev.slug}`}
+              aria-label={`Previous case study: ${prev.display}`}
+            >
+              <Arrow dir="left" />
+              <span>{prev.display}</span>
+            </a>
+            <a
+              className="work-pager-link work-pager-next"
+              href={`/work/${next.slug}`}
+              aria-label={`Next case study: ${next.display}`}
+            >
+              <span>{next.display}</span>
+              <Arrow />
+            </a>
+          </nav>
+        ) : null}
       </div>
     </main>
   )
