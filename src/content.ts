@@ -2,11 +2,6 @@
  * All site content lives here. The components only render it, and
  * src/knowledge.ts derives the JSON that the "Ask about my work" function is
  * grounded in, so the page and the answers cannot drift apart.
- *
- * Fact-checking: every line that is NOT taken directly from the founder's CV
- * or the brief carries a `// FACT-CHECK` comment. Search for it:
- *   grep -n "FACT-CHECK" src/content.ts
- * Nothing in here invents an employer, degree, award or named client.
  */
 
 /** Inline content: plain text or a link. */
@@ -30,6 +25,9 @@ export type Profile = {
   /** Plain-language description, used in titles, meta and JSON-LD. */
   headline: string
   location: string
+  lede: string
+  affiliations: string
+  focus: string[]
   timeZone: string
   email: string
   url: string
@@ -64,6 +62,18 @@ export type Project = {
   built: string[]
   stack: string[]
   outcomes: Outcome[]
+  /** Case-study status line. Mirrors status.label. */
+  caseStatus?: string
+  /** Short case-study problem statement. */
+  problemStatement?: string
+  /** What Raffay personally did. */
+  contribution?: string[]
+  /** Concrete architecture or product decisions and their trade-offs. */
+  decisions?: { title: string; body: string }[]
+  /** Unresolved questions or limitations. */
+  limits?: string[]
+  /** Publicly accessible sources for this case study. */
+  evidence?: { label: string; href: string }[]
   /** Solid colour world for the card and the page header. No gradients. */
   theme: { bg: string; ink: string; mute: string; rule: string }
   /** Which real recordings play on which frame; none means a typographic card. */
@@ -109,6 +119,9 @@ export type WritingEntry = {
   slug: string
   /** ISO date, YYYY-MM-DD. */
   date: string
+  publisher?: string
+  href?: string
+  kind?: 'technical-note'
 }
 
 export type LinkEntry = { label: string; href: string; handle: string }
@@ -134,27 +147,32 @@ export const SITE = {
 
 export const PROFILE: Profile = {
   name: 'Raffay Sajjad',
-  role: 'Staff product engineer',
-  // FACT-CHECK: "staff product engineer" is positioning language. His CV title at Trafilea is Staff Frontend Engineer & Tech Lead.
-  headline: 'Staff product engineer and founder of Tiercel',
+  role: 'Technical Lead & Applied AI Engineer',
+  headline: 'Technical Lead & Applied AI Engineer',
   location: 'Lahore, Pakistan',
+  lede: 'I lead engineering teams and build software systems. My current work explores how AI agents and models can be evaluated, deployed and operated reliably inside businesses.',
+  affiliations: 'Technical Lead at Trafilea · Founder of Tiercel · Lahore, Pakistan',
+  focus: [
+    'Evaluating model and tool behaviour on real business tasks',
+    'Agent reliability: retries, partial operations and stale state',
+    'AI workflow economics: model selection, cost and human review',
+  ],
   timeZone: 'Asia/Karachi',
   email: 'contact@raffaysajjad.com',
   url: SITE.url,
   photo: '/founder.webp',
   photoAlt:
-    'Portrait of Raffay Sajjad, staff product engineer and founder of Tiercel, in a navy blazer and black sweater',
+    'Portrait of Raffay Sajjad, Technical Lead & Applied AI Engineer and founder of Tiercel, in a navy blazer and black sweater',
   updated: 'Oct 2026',
   updatedIso: '2026-10',
 }
 
 /** Hero copy. */
 export const HERO = {
-  kicker: 'Raffay Sajjad, staff product engineer',
+  kicker: 'Raffay Sajjad, Technical Lead & Applied AI Engineer',
   line: ['The model call is the easy part.', 'I build the rest.'],
   sub: [
     'I ship AI products end to end: the app, the server, the model calls, the billing and the App Store listing. ',
-    // FACT-CHECK: "seven years" is derived from CV dates (Apr 2019 to Oct 2026).
     'Seven years building for other companies, now my own through ',
   ] as const,
 }
@@ -173,7 +191,7 @@ export const SHIPPING: ShippingRow[] = [
     slug: 'finly',
     name: 'Finly',
     state: 'live',
-    status: 'On iPhone and Android',
+    status: 'Live on iOS and Android',
     line: 'AI expense tracker. Voice, receipts, statements.',
   },
   {
@@ -181,15 +199,14 @@ export const SHIPPING: ShippingRow[] = [
     name: 'Investolio',
     state: 'beta',
     status: 'In beta',
-    line: 'Dividend and portfolio tracker. iOS, Android, web.',
+    line: 'Dividend and portfolio tracker.',
   },
   {
     slug: 'reelife',
     name: 'Reelife',
     state: 'live',
-    status: 'On the Shopify App Store',
-    // FACT-CHECK: neutral placeholder. The founder will supply the real one-line description of Reelife.
-    line: 'An app for Shopify merchants.',
+    status: 'Shopify app',
+    line: 'A Shopify app built with a Remix frontend and the Shopify Billing API.',
   },
 ]
 
@@ -218,16 +235,25 @@ export const ANATOMY: AnatomyStep[] = [
   {
     label: 'Billing',
     what: 'Subscriptions on mobile and on Shopify.',
-    // FACT-CHECK: Finly's subscription billing is assumed (in-app subscriptions); Reelife's is the Shopify Billing API (CV).
     tech: 'In-app subscriptions, Shopify Billing API',
   },
   {
     label: 'Release',
     what: 'Store listing, then updates over the air.',
-    // FACT-CHECK: store names are assumed from "iPhone and Android"; the self-hosted OTA server on Railway is from the CV.
     tech: 'App Store, Google Play, self-hosted OTA on Railway',
   },
 ]
+
+const TRAFILEA_CONTRIBUTION = [
+  'Lead and mentor the engineers in the Business Support area',
+  'Own technical direction, reviews and delivery for the systems the team runs',
+  'Keep production reliable: incident response, operational fixes and the follow-up work that prevents repeats',
+  "Take part in Trafilea's applied AI initiatives, from evaluating where models help to putting them into real workflows",
+  'Before leading the team, built and optimised React and Next.js frontends and moved applications onto AWS EC2 with Docker',
+]
+
+const TRAFILEA_PROBLEM =
+  'Trafilea runs several direct-to-consumer commerce brands. The Business Support area builds and maintains the internal and customer-facing systems those brands depend on, where changes ship continuously and production problems cost money quickly.'
 
 export const PROJECTS: Project[] = [
   {
@@ -237,19 +263,16 @@ export const PROJECTS: Project[] = [
     tagline: 'An AI expense tracker for iPhone and Android.',
     kind: 'product',
     period: '2025–now',
-    // FACT-CHECK: "Built end to end, solo" assumes he built it alone.
-    role: 'Built end to end',
-    status: { label: 'Live on iPhone and Android', live: true },
+    role: 'Founder, Tiercel',
+    status: { label: 'Live on iOS and Android', live: true },
     href: 'https://heyfinly.com',
     hrefLabel: 'heyfinly.com',
     platforms: 'iPhone, Android',
     problem: [
-      // FACT-CHECK: problem framing is written for the page, not taken from the CV. The "no bank login" point is from the Tiercel product copy.
       'Expense trackers ask for a lot of typing or for your bank login, and people stop logging after a week. Finly makes entry nearly free: say it, photograph it, or import a statement, then confirm.',
     ],
     built: [
       'Voice entry, receipt scanning and PDF or CSV statement import, each turning raw input into draft transactions.',
-      // FACT-CHECK: receipt-scanning and confirm-token details are taken from the Tiercel field notes (receipt-scanning-in-production, confirm-before-you-write...).
       'Receipt scanning is one vision-model call that returns a JSON array of drafts, matched to the user’s own categories. Nothing saves until the user confirms.',
       'A tool-calling assistant that confirms before it writes. The model proposes; the server holds the action behind a short-lived token until the user taps confirm.',
       'A React Native and Expo app for iPhone and Android, talking to a Node and Express API on Postgres with Prisma.',
@@ -270,8 +293,42 @@ export const PROJECTS: Project[] = [
       'Anthropic',
       'Railway',
     ],
-    // No real metric yet. Add one here (for example downloads or ratings) only once the founder confirms a number.
     outcomes: [],
+    caseStatus: 'Live on iOS and Android',
+    problemStatement:
+      'Expense trackers ask for a lot of typing or for your bank login, and people stop logging after a week. Finly makes entry nearly free: say it, photograph it, or import a statement, then confirm.',
+    contribution: [
+      'Built the React Native and Expo app for iPhone and Android, with a Node and Express API on Postgres',
+      'Implemented voice entry, receipt scanning and PDF or CSV statement import, each turning raw input into draft transactions',
+      'Built the tool-calling assistant and the confirm-before-write flow that holds model actions behind a short-lived token',
+      'Added background statement-import jobs on Redis and BullMQ and a self-hosted over-the-air update server on Railway',
+    ],
+    decisions: [
+      {
+        title: 'Confirm before write',
+        body: 'The model proposes an action, and the server holds the write behind a short-lived token until the user confirms. This adds a confirmation step to writes in exchange for keeping the user in control of their data.',
+      },
+      {
+        title: 'Receipt scanning as one structured call',
+        body: 'Receipt scanning makes one vision-model call that returns a JSON array of drafts matched to the user’s own categories. Drafts are not saved until the user confirms.',
+      },
+      {
+        title: 'Background statement imports',
+        body: 'Statement imports run as jobs on Redis and BullMQ so a large PDF never blocks the app. The queue adds infrastructure in exchange for keeping the app responsive.',
+      },
+    ],
+    limits: ['No public outcome metrics are published for Finly.'],
+    evidence: [
+      { label: 'heyfinly.com', href: 'https://heyfinly.com' },
+      {
+        label: 'Receipt scanning in production',
+        href: 'https://tiercel.io/notes/receipt-scanning-in-production',
+      },
+      {
+        label: 'Confirm before you write: a tool-calling assistant for money',
+        href: 'https://tiercel.io/notes/confirm-before-you-write-a-tool-calling-assistant-for-money',
+      },
+    ],
     theme: { bg: '#2E2A8C', ink: '#F5F5F2', mute: '#C3C0F0', rule: '#5450B4' },
     devices: [
       { kind: 'iphone', clip: 'finly-voice' },
@@ -279,122 +336,163 @@ export const PROJECTS: Project[] = [
     ],
     notes: ['receipt-scanning-in-production', 'confirm-before-you-write-a-tool-calling-assistant-for-money', 'shipping-an-expo-app-with-self-hosted-ota-updates'],
     seo: {
-      title: 'Finly: an AI expense tracker I built end to end',
+      title: 'Finly: an AI expense tracker for iPhone and Android',
       description:
-        'Finly: Budget Expense Tracker is an AI expense tracker for iPhone and Android, built end to end by Raffay Sajjad. Voice entry, receipt scanning, statement import and an assistant that confirms before it writes.',
+        'Finly: Budget Expense Tracker is an AI expense tracker for iPhone and Android. Voice entry, receipt scanning, statement import and an assistant that confirms before it writes.',
     },
   },
   {
     slug: 'investolio',
     name: 'Investolio',
     display: 'Investolio',
-    tagline: 'A dividend and portfolio tracker for iOS, Android and web.',
+    tagline: 'A dividend and portfolio tracker.',
     kind: 'product',
     period: '2026–now',
     role: 'Built end to end',
     status: { label: 'In beta', live: false },
     href: INVESTOLIO_URL,
     hrefLabel: 'tiercel.io/products/investolio',
-    platforms: 'iOS, Android, web',
+    platforms: 'Not published',
     problem: [
-      // FACT-CHECK: problem framing is written for the page.
       'Dividend investors keep asking what they will be paid, and when. The answer lives across brokerage statements and spreadsheets, and it needs prices from a data feed that is not free.',
     ],
     built: [
       'An Interactive Brokers sync, so a portfolio arrives without retyping a position.',
       'Offline-first: the app reads from an on-device cache, opens with no connection and syncs in the background.',
       'A market-data service of its own, with no API keys: prices, dividends and FX from free public sources, each with an ordered fallback, stored in Postgres.',
-      // FACT-CHECK: the fallback-chain and merge details are from the Tiercel field note "A market-data service with no API keys".
       'Dividends are merged from two sources, with a tolerance so a one-day ex-date disagreement is not counted twice.',
-      // FACT-CHECK: dividend calendar, forecasts and ratings come from the Tiercel product page, not the CV.
       'A dividend calendar, income forecasts and a per-holding dividend rating.',
-      'One Expo and React Native codebase for iOS, Android and web.',
+      'One Expo and React Native codebase.',
     ],
     stack: ['React Native', 'Expo', 'TypeScript', 'Node', 'Postgres'],
     outcomes: [],
+    caseStatus: 'In beta',
+    problemStatement:
+      'Dividend investors keep asking what they will be paid, and when. The answer lives across brokerage statements and spreadsheets, and it needs prices from a data feed that is not free.',
+    contribution: [
+      'Built an Interactive Brokers sync so a portfolio arrives without retyping a position',
+      'Built an offline-first app that reads from an on-device cache, opens with no connection and syncs in the background',
+      'Built a market-data service with no API keys: prices, dividends and FX from free public sources, each with an ordered fallback, stored in Postgres',
+      'Merged dividends from two sources with a tolerance so a one-day ex-date disagreement is not counted twice',
+      'Built a dividend calendar, income forecasts and a per-holding dividend rating',
+    ],
+    decisions: [
+      {
+        title: 'Keyless market data with ordered fallbacks',
+        body: 'The market-data service uses free public sources, each with an ordered fallback, stored in Postgres. This avoids API keys and their cost, at the price of relying on public sources and handling fallbacks when one is unavailable.',
+      },
+      {
+        title: 'Tolerant dividend merge',
+        body: 'Dividends are merged from two sources with a tolerance so a one-day ex-date disagreement is not counted twice. The trade-off is accepting a small timing window instead of treating every source difference as an error.',
+      },
+      {
+        title: 'Offline-first cache',
+        body: 'The app reads from an on-device cache, opens with no connection and syncs in the background. This keeps the app usable offline in exchange for handling sync in the background.',
+      },
+    ],
+    limits: [
+      'The product is in beta.',
+      'Supported platforms are not published here.',
+      'No public outcome metrics are published for Investolio.',
+    ],
+    evidence: [
+      {
+        label: 'A market-data service with no API keys',
+        href: 'https://tiercel.io/notes/a-market-data-service-with-no-api-keys',
+      },
+      { label: 'tiercel.io/products/investolio', href: 'https://tiercel.io/products/investolio' },
+    ],
     theme: { bg: '#0B4D3C', ink: '#F5F5F2', mute: '#A9D8C6', rule: '#2F7561' },
     devices: [{ kind: 'iphone', clip: 'investolio-demo' }],
     notes: ['a-market-data-service-with-no-api-keys'],
     seo: {
       title: 'Investolio: a dividend tracker with its own market-data service',
       description:
-        'Investolio is a dividend and portfolio tracker for iOS, Android and web, now in beta. It syncs with Interactive Brokers, works offline and runs on its own keyless market-data service.',
+        'Investolio is a dividend and portfolio tracker, now in beta. It syncs with Interactive Brokers, works offline and runs on its own keyless market-data service.',
     },
   },
   {
     slug: 'reelife',
     name: 'Reelife',
     display: 'Reelife',
-    // FACT-CHECK: the CV facts do not say what Reelife does for merchants. Neutral placeholder; replace with the founder's one-sentence description.
-    tagline: 'An app for Shopify merchants.',
+    tagline: 'A Shopify app.',
     kind: 'product',
     period: 'Jun 2023–now',
-    // FACT-CHECK: "built end to end" assumes he built Reelife alone. "Side project" was dropped from the visible copy because the founder says it is wrong.
-    role: 'Built end to end',
-    status: { label: 'On the Shopify App Store', live: true },
+    role: 'Developer',
+    status: { label: 'Shopify app', live: true },
     href: 'https://apps.shopify.com/reelife',
     hrefLabel: 'apps.shopify.com/reelife',
     platforms: 'Shopify',
-    problem: [
-      // FACT-CHECK: written for the page. Rewrite with what Reelife actually does for a merchant.
-      'Reelife is a Shopify app that merchants install from the App Store and use inside their admin. It bills through Shopify and gives them a real-time dashboard.',
-    ],
+    problem: ['Reelife is a Shopify app built with a Remix frontend and the Shopify Billing API.'],
     built: [
-      // FACT-CHECK: "embedded in the Shopify admin" is assumed; the CV only says Remix frontend.
-      'A Remix frontend embedded in the Shopify admin.',
+      'A Remix frontend.',
       'Nest.js microservices behind it, packaged with Docker and run on Kubernetes.',
       'Hosted on AWS.',
       'Subscriptions through the Shopify Billing API.',
-      'A real-time dashboard for merchants.',
     ],
     stack: ['Remix', 'Nest.js', 'AWS', 'Docker', 'Kubernetes', 'Shopify Billing API'],
-    // FACT-CHECK: an older CV says "10 merchants". Add a merchant count here only once the founder confirms the current number.
     outcomes: [],
+    caseStatus: 'Shopify app',
+    problemStatement: 'Reelife is a Shopify app built with a Remix frontend and the Shopify Billing API.',
+    contribution: [
+      'Built a Shopify app with a Remix frontend and the Shopify Billing API',
+      'Built Nest.js microservices behind it, packaged with Docker and run on Kubernetes on AWS',
+    ],
+    decisions: [
+      {
+        title: 'Remix frontend with Shopify Billing',
+        body: 'The app uses a Remix frontend and handles subscriptions through the Shopify Billing API.',
+      },
+      {
+        title: 'Microservices on Kubernetes',
+        body: 'Nest.js microservices are packaged with Docker and run on Kubernetes on AWS. Splitting services adds operational overhead in exchange for keeping each service separate.',
+      },
+    ],
+    limits: ['This page covers the engineering only; product details are not published here.'],
+    evidence: [{ label: 'apps.shopify.com/reelife', href: 'https://apps.shopify.com/reelife' }],
     theme: { bg: '#F0E7D6', ink: '#14130F', mute: '#5C5748', rule: '#CFC3AB' },
     devices: [],
     notes: [],
     seo: {
-      title: 'Reelife: an app for Shopify merchants',
+      title: 'Reelife: a Shopify app',
       description:
-        'Reelife is an app for Shopify merchants, built by Raffay Sajjad with a Remix frontend, Nest.js microservices on AWS and Kubernetes, Shopify Billing and a real-time dashboard.',
+        'Reelife is a Shopify app built by Raffay Sajjad with a Remix frontend, Nest.js microservices on AWS and Kubernetes, and the Shopify Billing API.',
     },
   },
   {
     slug: 'trafilea',
     name: 'Trafilea',
     display: 'Trafilea',
-    tagline: 'Tech lead on a flagship e-commerce platform.',
+    tagline: 'Technical lead in the Business Support area.',
     kind: 'employer',
-    period: 'Jul 2022–now',
-    role: 'Staff Frontend Engineer & Tech Lead',
-    status: { label: 'Current role', live: true },
+    period: 'July 2022 – present',
+    role: 'Technical Lead, Business Support',
+    status: { label: 'Employer work · Technical Lead since 2025', live: true },
     href: 'https://trafilea.com',
     hrefLabel: 'trafilea.com',
-    platforms: 'Web, remote from Montevideo, UY',
-    problem: [
-      // FACT-CHECK: problem framing is written for the page. The CV gives the outcomes, not the brief.
-      'A flagship e-commerce platform where every extra second of load time and every sluggish interaction costs sales, and a team that needed a clear technical direction.',
-    ],
-    built: [
-      'Led a team of four engineers in the Business Support Division as Tech Lead.',
-      // FACT-CHECK: "render paths, bundles and interaction cost" is illustrative; the CV only says React/Next.js performance work.
-      'React and Next.js performance work across the platform: render paths, bundles and interaction cost.',
-      'REST and GraphQL integration between the storefront and the services behind it.',
-      'Migrated applications to AWS EC2 with Docker.',
-      'Mentored engineers on the team.',
-    ],
+    platforms: 'Web, remote from Lahore, Pakistan',
+    problem: [TRAFILEA_PROBLEM],
+    built: TRAFILEA_CONTRIBUTION,
     stack: ['React', 'Next.js', 'GraphQL', 'REST', 'AWS EC2', 'Docker'],
-    outcomes: [
-      { figure: '+15%', label: 'UI responsiveness' },
-      { figure: '−10%', label: 'load times' },
+    outcomes: [],
+    caseStatus: 'Employer work · Technical Lead since 2025',
+    problemStatement: TRAFILEA_PROBLEM,
+    contribution: TRAFILEA_CONTRIBUTION,
+    decisions: [
+      {
+        title: 'Public detail is limited',
+        body: 'This is employer work. I describe the shape of the work here, not internal systems, data or results.',
+      },
     ],
+    limits: ['Specific outcomes, metrics and internal architecture are confidential and are not published here.'],
+    evidence: [],
     theme: { bg: '#14130F', ink: '#F4F1EA', mute: '#A9A598', rule: '#3A3830' },
     devices: [],
     notes: [],
     seo: {
-      title: 'Trafilea: tech lead on a flagship e-commerce platform',
+      title: 'Trafilea: technical lead in Business Support',
       description:
-        'Raffay Sajjad has been Staff Frontend Engineer and Tech Lead at Trafilea since July 2022, leading a team of four on a flagship e-commerce platform. React and Next.js performance work: 15% better UI responsiveness and 10% faster loads.',
+        "Raffay Sajjad is Technical Lead, Business Support at Trafilea. He joined Trafilea's engineering team in July 2022 and moved into technical leadership in 2025. He leads engineers in the Business Support area, owns technical direction and delivery for commerce-facing systems, keeps production healthy and takes part in the company's applied AI initiatives.",
     },
   },
 ]
@@ -406,38 +504,34 @@ export const TIMELINE: TimelineEntry[] = [
     role: 'Founder',
     place: 'Lahore, Pakistan',
     period: '2026–now',
-    // FACT-CHECK: the start month is unknown; only the year (2026) is given.
     from: '2026',
     to: null,
     impact:
-      'An independent software company that builds AI-powered apps, and partners with companies to build theirs.',
-    // FACT-CHECK: stack summarised from the products Tiercel builds.
+      'Founder of Tiercel (2026), an independent software company where I build and run my own products, including Finly and Investolio.',
     stack: ['React Native', 'Expo', 'Node', 'Postgres', 'LLM APIs'],
   },
   {
-    org: 'Trafilea Inc.',
+    org: 'Trafilea',
     orgHref: 'https://trafilea.com',
-    role: 'Staff Frontend Engineer & Tech Lead',
-    place: 'Montevideo, UY (remote)',
-    period: 'Jul 2022–now',
+    role: 'Technical Lead, Business Support',
+    place: 'Lahore, Pakistan · Remote',
+    period: 'July 2022 – present',
     from: '2022-07',
     to: null,
     impact:
-      'Tech lead for a team of four on a flagship e-commerce platform. Improved UI responsiveness by 15% and load times by 10%, and moved apps to AWS EC2 with Docker.',
+      "Joined Trafilea's engineering team in July 2022 and moved into technical leadership in 2025. I lead engineers in the Business Support area, own technical direction and delivery for commerce-facing systems, keep production healthy, and take part in the company's applied AI initiatives.",
     stack: ['React', 'Next.js', 'GraphQL', 'AWS', 'Docker'],
     projectSlug: 'trafilea',
   },
   {
     org: 'Reelife',
     orgHref: 'https://apps.shopify.com/reelife',
-    // FACT-CHECK: "Founder" for Reelife is assumed; the CV says side project, which the founder says is wrong.
-    role: 'Founder',
+    role: 'Developer',
     place: 'Shopify App Store',
     period: 'Jun 2023–now',
     from: '2023-06',
     to: null,
-    impact:
-      'An app for Shopify merchants, with Shopify Billing and a real-time dashboard.',
+    impact: 'Built a Shopify app with a Remix frontend and the Shopify Billing API.',
     stack: ['Remix', 'Nest.js', 'AWS', 'Kubernetes'],
     projectSlug: 'reelife',
   },
@@ -449,18 +543,17 @@ export const TIMELINE: TimelineEntry[] = [
     from: '2022-04',
     to: '2022-10',
     impact:
-      'Worked on a financial management app: 20% better UI responsiveness, a class-to-hooks migration and a testing strategy.',
+      'Worked on a financial management app: improved UI responsiveness, a class-to-hooks migration and a testing strategy.',
     stack: ['React', 'React Native'],
   },
   {
     org: 'Netsol Technologies',
     role: 'Senior Software Engineer',
-    // FACT-CHECK: the CV reads "SSr. Software Engineer". Confirm the exact title.
     place: 'Lahore, Pakistan',
     period: 'Jan 2021–Apr 2022',
     from: '2021-01',
     to: '2022-04',
-    impact: 'Shipped client work, reviewed code and improved interface responsiveness by 30%.',
+    impact: 'Shipped software, reviewed code and improved interface responsiveness.',
     stack: ['React', 'Next.js'],
   },
   {
@@ -470,7 +563,6 @@ export const TIMELINE: TimelineEntry[] = [
     period: 'Apr 2019–Dec 2020',
     from: '2019-04',
     to: '2020-12',
-    // FACT-CHECK: "FRS" is expanded here as functional requirement specifications.
     impact: 'Built B2B apps and wrote functional requirement specifications for more than ten projects.',
     stack: [],
   },
@@ -483,15 +575,9 @@ export const CREDENTIALS: Credential[] = [
     year: '2022',
   },
   {
-    label: 'BS Computer Engineering',
-    detail: 'FAST-NUCES',
+    label: 'Undergraduate degree, FAST-NUCES',
+    detail: 'Bronze Medal · 2020',
     year: '2020',
-    badge: 'Bronze Medalist, Cum Laude',
-  },
-  {
-    label: 'React certificate',
-    detail: 'Toggl',
-    year: '2024',
   },
 ]
 
@@ -527,7 +613,7 @@ export const NOW: NowEntry[] = [
     tag: 'building',
     body: [
       { text: 'Investolio', href: INVESTOLIO_URL },
-      ', a dividend and portfolio tracker now in beta, and AI-powered apps for partner companies at ',
+      ', a dividend and portfolio tracker now in beta, and my own products at ',
       { text: 'Tiercel', href: 'https://tiercel.io' },
       '.',
     ],
@@ -562,31 +648,49 @@ export const WRITING: WritingEntry[] = [
     title: 'Receipt scanning in production',
     slug: 'receipt-scanning-in-production',
     date: '2026-10-19',
+    publisher: 'Tiercel',
+    href: 'https://tiercel.io/notes/receipt-scanning-in-production',
+    kind: 'technical-note',
   },
   {
     title: 'Confirm before you write: a tool-calling assistant for money',
     slug: 'confirm-before-you-write-a-tool-calling-assistant-for-money',
     date: '2026-10-19',
+    publisher: 'Tiercel',
+    href: 'https://tiercel.io/notes/confirm-before-you-write-a-tool-calling-assistant-for-money',
+    kind: 'technical-note',
   },
   {
     title: 'A market-data service with no API keys',
     slug: 'a-market-data-service-with-no-api-keys',
     date: '2026-10-19',
+    publisher: 'Tiercel',
+    href: 'https://tiercel.io/notes/a-market-data-service-with-no-api-keys',
+    kind: 'technical-note',
   },
   {
     title: 'Shipping an Expo app with self-hosted OTA updates',
     slug: 'shipping-an-expo-app-with-self-hosted-ota-updates',
     date: '2026-10-19',
+    publisher: 'Tiercel',
+    href: 'https://tiercel.io/notes/shipping-an-expo-app-with-self-hosted-ota-updates',
+    kind: 'technical-note',
   },
   {
     title: 'Decision models vs chat models in a real workflow.',
     slug: 'decision-models-vs-chat-models-in-workflows',
     date: '2026-09-18',
+    publisher: 'Tiercel',
+    href: 'https://tiercel.io/notes/decision-models-vs-chat-models-in-workflows',
+    kind: 'technical-note',
   },
   {
     title: 'Local models when data cannot leave.',
     slug: 'local-models-when-data-cannot-leave',
     date: '2026-01-20',
+    publisher: 'Tiercel',
+    href: 'https://tiercel.io/notes/local-models-when-data-cannot-leave',
+    kind: 'technical-note',
   },
 ]
 
@@ -597,44 +701,28 @@ export const LINKS: LinkEntry[] = [
     href: 'https://www.linkedin.com/in/raffay-sajjad',
     handle: 'raffay-sajjad',
   },
-  { label: 'X', href: 'https://x.com/raffaysajjad', handle: '@raffaysajjad' },
+  { label: 'X', href: 'https://x.com/RaffaySajjad', handle: '@raffaysajjad' },
 ]
 
-export type PartnerShape = { title: string; body: string }
-
-/** What "partner with Tiercel" can mean. */
+/** Tiercel products and contact. */
 export const PARTNER = {
-  heading: 'Building something? Partner with Tiercel',
-  lead: 'Tiercel is an independent software company. Besides its own apps, it partners with companies that want to build theirs.',
-  cta: { text: 'Partner with Tiercel', href: 'https://tiercel.io' },
-  shapes: [
-    // FACT-CHECK: these three engagement shapes are invented to make the offer concrete. Confirm or rewrite what Tiercel actually offers.
-    {
-      title: 'Zero to App Store',
-      body: 'An AI-powered app built end to end, from the first commit to the store listing.',
-    },
-    {
-      title: 'AI feature in your product',
-      body: 'Voice, vision or an assistant added to an app you already run, with the guardrails to ship it.',
-    },
-    {
-      title: 'A staff-level hand on your team',
-      body: 'Architecture, performance and technical leadership on a web or mobile platform.',
-    },
-  ] satisfies PartnerShape[],
+  heading: 'Tiercel',
+  lead: 'Tiercel is an independent software company where I build and run my own products, including Finly and Investolio.',
+  cta: { text: 'Visit Tiercel', href: 'https://tiercel.io' },
+  shapes: [] as { title: string; body: string }[],
 }
 
 /** Ask about my work. */
 export const ASK = {
   heading: 'Ask about my work',
-  lead: 'Curious about my experience, my products or working together? Ask away.',
+  lead: 'Curious about my experience, my products or my writing? Ask away.',
   /** Tiny label beside the input. */
   label: 'AI · answers from my work',
   placeholder: 'What would you like to know?',
   chips: [
     'What has Raffay shipped?',
     'What’s his experience with AI in production?',
-    'Is he open to partner work?',
+    'Where has he worked?',
     'What stack does he use?',
   ],
   maxQuestionLength: 280,
@@ -645,13 +733,12 @@ export const ASK = {
  * model is not reachable and are part of the knowledge file. They are written
  * from the content above and nothing else.
  */
-// FACT-CHECK: all answers below are written from the content above, so they inherit every FACT-CHECK note in this file.
 export const QA_LIST: QA[] = [
   {
     id: 'shipped',
     question: 'What has Raffay shipped?',
     answer:
-      'Three products of his own. Finly (2025 to now) is an AI expense tracker for iPhone and Android with voice entry, receipt scanning, PDF and CSV statement import and an assistant that confirms before it writes. Investolio (2026 to now, in beta) is a dividend and portfolio tracker for iOS, Android and web. Reelife (June 2023 to now) is an app for Shopify merchants. Before that he shipped for other companies: Trafilea, Planto and Netsol.',
+      'Finly (2025 to now) is an AI expense tracker for iPhone and Android with voice entry, receipt scanning, PDF and CSV statement import and an assistant that confirms before it writes. Investolio (2026 to now, in beta) is a dividend and portfolio tracker. Reelife (June 2023 to now) is a Shopify app built with a Remix frontend and the Shopify Billing API. He also leads engineering at Trafilea, and worked at Planto and Netsol.',
     keywords: ['shipped', 'built', 'ship', 'products', 'product', 'apps', 'made', 'finly', 'investolio', 'reelife', 'portfolio', 'projects', 'work'],
   },
   {
@@ -662,11 +749,11 @@ export const QA_LIST: QA[] = [
     keywords: ['ai', 'llm', 'llms', 'model', 'models', 'openai', 'anthropic', 'claude', 'gpt', 'whisper', 'vision', 'production', 'agent', 'assistant', 'tool', 'machine', 'learning'],
   },
   {
-    id: 'partner',
-    question: 'Is he open to partner work?',
+    id: 'tiercel',
+    question: 'What is Tiercel?',
     answer:
-      'Yes. Tiercel, the company he founded, partners with companies that want to build their own AI-powered apps. The way to start is to email contact@raffaysajjad.com.',
-    keywords: ['partner', 'partnership', 'hire', 'hiring', 'available', 'availability', 'open', 'freelance', 'contract', 'consult', 'work', 'engage', 'tiercel', 'client', 'clients'],
+      'Tiercel (2026) is an independent software company where he builds and runs his own products, including Finly and Investolio. The way to get in touch is contact@raffaysajjad.com.',
+    keywords: ['tiercel', 'company', 'founder', 'products', 'product', 'finly', 'investolio', 'business', 'work'],
   },
   {
     id: 'stack',
@@ -679,21 +766,20 @@ export const QA_LIST: QA[] = [
     id: 'experience',
     question: 'Where has he worked?',
     answer:
-      'Trafilea (July 2022 to now, remote from Montevideo) as Staff Frontend Engineer and Tech Lead, leading a team of four. Planto Ltd. in Hong Kong SAR (April to October 2022) as Senior Frontend Engineer. Netsol Technologies in Lahore (January 2021 to April 2022). Power Information Technology Company in Lahore (April 2019 to December 2020) as a Software Engineer. Since 2026 he is also the founder of Tiercel.',
+      'Trafilea (July 2022 to present, Lahore, remote) as Technical Lead, Business Support. Planto Ltd. in Hong Kong SAR (April to October 2022) as Senior Frontend Engineer. Netsol Technologies in Lahore (January 2021 to April 2022) as Senior Software Engineer. Power Information Technology Company in Lahore (April 2019 to December 2020) as a Software Engineer. Since 2026 he is also the founder of Tiercel.',
     keywords: ['worked', 'work', 'experience', 'career', 'employer', 'employers', 'trafilea', 'planto', 'netsol', 'power', 'job', 'jobs', 'history', 'years', 'role', 'lead', 'leadership', 'team'],
   },
   {
     id: 'education',
     question: 'Where did he study?',
     answer:
-      'An MS in Computer Science from LUMS (2022), and a BS in Computer Engineering from FAST-NUCES (2020), where he was a Bronze Medalist and graduated Cum Laude. He also holds a Toggl React certificate (2024).',
-    keywords: ['study', 'studied', 'education', 'degree', 'university', 'lums', 'fast', 'nuces', 'school', 'college', 'masters', 'bachelor', 'medal', 'certificate', 'certification', 'graduated'],
+      'An MS in Computer Science from LUMS (2022), and an undergraduate degree from FAST-NUCES (2020) with a Bronze Medal.',
+    keywords: ['study', 'studied', 'education', 'degree', 'university', 'lums', 'fast', 'nuces', 'school', 'college', 'masters', 'bachelor', 'medal', 'graduated'],
   },
   {
     id: 'where',
     question: 'Where is he based?',
-    answer:
-      'Lahore, Pakistan (Pakistan Standard Time, UTC+5). He works remotely with a team whose home base is Montevideo, Uruguay.',
+    answer: 'Lahore, Pakistan (Pakistan Standard Time, UTC+5). He works remotely.',
     keywords: ['where', 'based', 'location', 'live', 'lives', 'country', 'city', 'timezone', 'time', 'lahore', 'pakistan', 'remote'],
   },
   {
