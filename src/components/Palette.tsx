@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { animate } from 'motion'
-import { LINKS, PROFILE, PROJECTS, SITE, WRITING } from '../content'
+import { LINKS, PROFILE, PROJECTS } from '../content'
 import { copyText, currentTheme, goTo, prefersReducedMotion, toggleTheme, useModKey } from '../lib/utils'
 
 type Item = {
@@ -88,12 +88,11 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
       window.open(href, '_blank', 'noopener')
     }
     return [
-      { id: 'ask', group: 'Go to', label: 'Ask about my work', hint: '/', keywords: 'question chat ai claude', run: go('ask', 'ask-input') },
-      { id: 'work', group: 'Go to', label: 'Selected work', keywords: 'projects case studies', run: go('work') },
-      { id: 'experience', group: 'Go to', label: 'Experience', keywords: 'career timeline jobs', run: go('experience') },
-      { id: 'now', group: 'Go to', label: 'Now', keywords: 'log current building', run: go('now') },
-      { id: 'writing', group: 'Go to', label: 'Writing', keywords: 'notes blog field notes', run: go('writing') },
-      { id: 'contact', group: 'Go to', label: 'Contact and partner work', keywords: 'email hire partner tiercel', run: go('contact') },
+      { id: 'work', group: 'Go to', label: 'Work', keywords: 'selected projects case studies', run: go('work') },
+      { id: 'experiments', group: 'Go to', label: 'Experiments', keywords: 'research', run: go('experiments') },
+      { id: 'writing', group: 'Go to', label: 'Writing', keywords: 'notes articles', run: open('/writing') },
+      { id: 'about', group: 'Go to', label: 'About', keywords: 'bio experience education now', run: go('about') },
+      { id: 'contact', group: 'Go to', label: 'Contact', keywords: 'email reach', run: go('contact') },
       ...PROJECTS.map((p) => ({
         id: `p-${p.slug}`,
         group: 'Case studies',
@@ -101,13 +100,6 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
         hint: p.period,
         keywords: `${p.name} ${p.tagline}`,
         run: open(`/work/${p.slug}`),
-      })),
-      ...WRITING.slice(0, 4).map((w) => ({
-        id: `w-${w.slug}`,
-        group: 'Field notes',
-        label: w.title,
-        hint: 'tiercel.io',
-        run: external(`${SITE.notesBase}/${w.slug}`),
       })),
       {
         id: 'email',
@@ -117,6 +109,13 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
         keywords: 'contact mail',
         run: () => void copyText(PROFILE.email, 'Email copied'),
       },
+      ...LINKS.filter((l) => l.label === 'GitHub' || l.label === 'LinkedIn').map((l) => ({
+        id: `l-${l.label}`,
+        group: 'Elsewhere',
+        label: l.label,
+        hint: l.handle,
+        run: external(l.href),
+      })),
       {
         id: 'theme',
         group: 'Actions',
@@ -124,14 +123,6 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
         keywords: 'dark light mode appearance',
         run: toggleTheme,
       },
-      ...LINKS.map((l) => ({
-        id: `l-${l.label}`,
-        group: 'Elsewhere',
-        label: l.label,
-        hint: l.handle,
-        run: external(l.href),
-      })),
-      { id: 'tiercel', group: 'Elsewhere', label: 'Tiercel', hint: 'tiercel.io', keywords: 'company', run: external('https://tiercel.io') },
     ]
   }, [route])
 
