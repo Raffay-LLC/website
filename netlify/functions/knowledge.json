@@ -486,6 +486,56 @@
       "kind": "technical-note"
     }
   ],
+  "articles": [
+    {
+      "slug": "making-an-agent-look-at-a-web-page",
+      "title": "Fifteen pull requests to make an agent look at a web page",
+      "summary": "Our CRO agents were proposing A/B tests for product pages they had never seen. The fix was the smallest useful job an agent can have: open the page, take a screenshot, report what is there. It took fifteen pull requests in six days, and the model was the one part that never needed fixing.",
+      "published": "2026-12-22",
+      "category": "Agent reliability",
+      "tags": [
+        "agents",
+        "tool-calling",
+        "reliability",
+        "cro",
+        "anthropic"
+      ],
+      "kind": "technical-note",
+      "url": "https://raffaysajjad.com/writing/making-an-agent-look-at-a-web-page"
+    },
+    {
+      "slug": "a-rollout-step-nobody-ran",
+      "title": "The planner was fine. One line of its config took everything down.",
+      "summary": "On 3 December every request on our agent platform failed before the planner read a word of it. The code was correct and so was the change behind it. A rollout step was skipped, one flag turned that into an outage, and the error message hid both. How I found it, the robust-looking fix I refused to write, and what two weeks of crash data said about where agents actually break.",
+      "published": "2026-12-22",
+      "category": "Agent reliability",
+      "tags": [
+        "agents",
+        "mcp",
+        "incidents",
+        "orchestration",
+        "reliability"
+      ],
+      "kind": "technical-note",
+      "url": "https://raffaysajjad.com/writing/a-rollout-step-nobody-ran"
+    },
+    {
+      "slug": "what-a-shopping-agent-needs-from-your-store",
+      "title": "What a shopping agent needs from your store",
+      "summary": "Agent checkout protocols get the headlines, but an agent has to find and understand your products before it can buy one, and that is where most stores fail. A practical guide from both sides: building agents that read store pages, and making a storefront readable to them. With the current guidelines, a robots.txt that does what you think, and a script to test your own product pages.",
+      "published": "2026-12-22",
+      "category": "Agentic commerce",
+      "tags": [
+        "agentic-commerce",
+        "structured-data",
+        "ecommerce",
+        "agents",
+        "seo"
+      ],
+      "kind": "technical-note",
+      "url": "https://raffaysajjad.com/writing/what-a-shopping-agent-needs-from-your-store"
+    }
+  ],
   "commonQuestions": [
     {
       "question": "What has Raffay shipped?",
