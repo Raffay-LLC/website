@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+import '@fontsource-variable/caveat'
 import type { DiagramName } from './diagram-names'
 
 /**
@@ -8,57 +9,11 @@ import type { DiagramName } from './diagram-names'
  * article with { type: 'diagram', name: '<key>', alt, caption }.
  */
 
-type BoxProps = {
-  x: number
-  y: number
-  w: number
-  h: number
-  tone?: 'ink' | 'accent' | 'mute' | 'fill'
-  dashed?: boolean
-}
-
-function Box({ x, y, w, h, tone = 'ink', dashed }: BoxProps) {
-  return <rect x={x} y={y} width={w} height={h} className={`dg-box dg-box-${tone}${dashed ? ' dg-dash' : ''}`} />
-}
-
-type ArrowProps = {
-  x1: number
-  y1: number
-  x2: number
-  y2: number
-  tone?: 'ink' | 'accent' | 'mute'
-  dashed?: boolean
-}
-
-/** A straight line with a filled head at (x2, y2). */
-function Arrow({ x1, y1, x2, y2, tone = 'ink', dashed }: ArrowProps) {
-  const angle = Math.atan2(y2 - y1, x2 - x1)
-  const size = 7
-  const left = [x2 - size * Math.cos(angle - 0.45), y2 - size * Math.sin(angle - 0.45)]
-  const right = [x2 - size * Math.cos(angle + 0.45), y2 - size * Math.sin(angle + 0.45)]
-  const endX = x2 - (size - 1) * Math.cos(angle)
-  const endY = y2 - (size - 1) * Math.sin(angle)
-  return (
-    <g>
-      <line x1={x1} y1={y1} x2={endX} y2={endY} className={`dg-ln dg-ln-${tone}${dashed ? ' dg-dash' : ''}`} />
-      <polygon points={`${x2},${y2} ${left[0]},${left[1]} ${right[0]},${right[1]}`} className={`dg-head dg-head-${tone}`} />
-    </g>
-  )
-}
-
-function Cross({ x, y, size = 6 }: { x: number; y: number; size?: number }) {
-  return (
-    <g className="dg-cross">
-      <line x1={x - size} y1={y - size} x2={x + size} y2={y + size} />
-      <line x1={x - size} y1={y + size} x2={x + size} y2={y - size} />
-    </g>
-  )
-}
-
 function Pin({ x, y, n }: { x: number; y: number; n: number }) {
+  const filterId = useContext(PencilId)
   return (
     <g>
-      <circle cx={x} cy={y} r={10} className="dg-pin" />
+      <circle cx={x} cy={y} r={10} className="dg-pin" filter={filterId ? `url(#${filterId})` : undefined} />
       <text x={x} y={y + 4} className="dg-pin-t">
         {n}
       </text>
@@ -102,7 +57,7 @@ function ErrorLayers() {
     },
     {
       layer: 'Router',
-      knew: 'knew which agent',
+      knew: 'knew the agent',
       lines: ['@planner failed: child workflow', 'execution failed'],
       kept: 'which agent',
       bar: 56,
@@ -127,7 +82,7 @@ function ErrorLayers() {
         return (
           <g key={row.layer}>
             <T x={0} y={y + 30} c="dg-b">{row.layer}</T>
-            <T x={0} y={y + 48} c="dg-s dg-mute">{row.knew}</T>
+            <T x={0} y={y + 48} c="dg-t dg-mute">{row.knew}</T>
             <Box x={112} y={y} w={360} h={64} tone={row.tone} />
             {row.lines.map((line, l) => (
               <T key={l} x={128} y={y + 27 + l * 19} c={i === 2 ? '' : 'dg-m dg-code'}>
@@ -140,8 +95,12 @@ function ErrorLayers() {
                 <T x={302} y={y + 80} c="dg-m dg-xs dg-mute">summarised</T>
               </>
             ) : null}
-            <rect x={496} y={y + 16} width={144} height={10} className="dg-track" />
-            <rect x={496} y={y + 16} width={row.bar} height={10} className={i === 0 ? 'dg-bar' : 'dg-bar dg-bar-weak'} />
+            <SBox x={496} y={y + 12} w={144} h={16} tone="mute" />
+            {row.bar > 10 ? (
+              <SBox x={496} y={y + 12} w={row.bar} h={16} tone="accent" hatch />
+            ) : (
+              <SLine x1={498} y1={y + 14} x2={498} y2={y + 26} tone="accent" />
+            )}
             <T x={496} y={y + 46} c="dg-m dg-s">{row.kept}</T>
           </g>
         )
@@ -165,18 +124,18 @@ function FrontDoor() {
       <Box x={120} y={44} w={244} h={176} tone="accent" />
       <T x={136} y={72} c="dg-b dg-l">Planner</T>
       <T x={136} y={96} c="dg-s dg-mute">resolves its tools at turn start</T>
-      <Box x={136} y={108} w={212} h={48} tone="accent" dashed />
+      <Box x={136} y={108} w={212} h={48} tone="accent" dashed hatch />
       <T x={150} y={128} c="dg-m dg-code">project-tool</T>
-      <T x={150} y={146} c="dg-m dg-xs dg-acc">load: always</T>
+      <T x={150} y={146} c="dg-m dg-code-s dg-acc">load: always</T>
       <T x={136} y={184} c="dg-s">registry: 404</T>
-      <T x={136} y={204} c="dg-s dg-mute">fails before reading the request</T>
+      <T x={136} y={204} c="dg-s dg-mute">fails before reading anything</T>
       <Cross x={346} y={64} size={7} />
       <T x={420} y={34} c="dg-m dg-s dg-mute">SPECIALISTS</T>
       {specialists.map((name, i) => {
         const y = 48 + i * 60
         return (
           <g key={name}>
-            <line x1={366} y1={y + 24} x2={418} y2={y + 24} className="dg-ln dg-ln-mute dg-dash" />
+            <SLine x1={366} y1={y + 24} x2={418} y2={y + 24} tone="mute" dashed passes={1} />
             <Box x={420} y={y} w={220} h={48} tone="mute" dashed />
             <T x={436} y={y + 22} c="dg-mute">{name}</T>
             <T x={436} y={y + 38} c="dg-m dg-xs dg-mute">never reached</T>
@@ -195,12 +154,12 @@ const CAPTURE_FAILURES = [
   'Gateway rejected the agent name',
   'Fallback credential no longer valid',
   'Instructions required a blocked action',
-  'Tool description contradicted instructions',
+  'Description contradicted instructions',
   'Page not checked against the store',
   'Real pages refused as “too large”',
   'Provider rejected the tool schema',
   'Tool listed with no handler',
-  'Conversation ended on an assistant turn',
+  'Conversation ended on assistant turn',
 ]
 
 function CaptureJoins() {
@@ -223,7 +182,7 @@ function CaptureJoins() {
 
       <Box x={40} y={168} w={560} h={102} />
       <T x={56} y={192} c="dg-b">Worker</T>
-      <T x={116} y={192} c="dg-s dg-mute">where the agent runs</T>
+      <T x={128} y={192} c="dg-s dg-mute">where the agent runs</T>
       {cells.map((cell) => (
         <g key={cell.label}>
           <Box x={cell.x} y={206} w={cell.w} h={48} tone="fill" />
@@ -255,7 +214,7 @@ function CaptureJoins() {
       <Box x={340} y={440} w={260} h={44} />
       <T x={356} y={467} c="dg-b">Store page</T>
 
-      <line x1={0} y1={512} x2={640} y2={512} className="dg-rule" />
+      <SLine x1={0} y1={512} x2={640} y2={512} tone="mute" passes={1} />
       {CAPTURE_FAILURES.map((label, i) => {
         const col = i < 5 ? 0 : 1
         const row = i < 5 ? i : i - 5
@@ -281,7 +240,7 @@ function CaptureJoins() {
 function FindUnderstandBuy() {
   const steps = [
     { n: '01', title: 'Find', reads: ['crawled indexes,', 'product feeds'], control: ['robots.txt, URLs,', 'feed quality'] },
-    { n: '02', title: 'Understand', reads: ['page HTML + JSON-LD,', 'often without JavaScript'], control: ['rendering, markup,', 'consistency'] },
+    { n: '02', title: 'Understand', reads: ['HTML + JSON-LD,', 'often without JavaScript'], control: ['rendering, markup,', 'consistency'] },
     { n: '03', title: 'Buy', reads: ['a checkout API', 'on your side'], control: ['protocol integration,', 'offer logic'] },
   ]
   return (
@@ -303,7 +262,9 @@ function FindUnderstandBuy() {
           </g>
         )
       })}
-      <path d="M 0 214 V 222 H 418 V 214" className="dg-ln dg-ln-accent" />
+      <SLine x1={0} y1={212} x2={0} y2={224} tone="accent" passes={1} />
+      <SLine x1={0} y1={224} x2={418} y2={224} tone="accent" />
+      <SLine x1={418} y1={224} x2={418} y2={212} tone="accent" passes={1} />
       <T x={0} y={246} c="dg-b dg-acc">Cheap to fix. Where most stores fail.</T>
       <T x={444} y={240} c="dg-s dg-mute">Approved merchants only,</T>
       <T x={444} y={258} c="dg-s dg-mute">and built on the first two.</T>
@@ -335,9 +296,9 @@ function RobotsTrap() {
       <Arrow x1={398} y1={62} x2={290} y2={82} tone="accent" />
       <T x={400} y={106} c="dg-s dg-mute">follows only the most specific</T>
       <T x={400} y={124} c="dg-s dg-mute">group that names it</T>
-      <line x1={398} y1={78} x2={296} y2={190} className="dg-ln dg-ln-mute dg-dash" />
+      <SLine x1={398} y1={78} x2={296} y2={190} tone="mute" dashed passes={1} />
       <Cross x={332} y={150} />
-      <T x={346} y={156} c="dg-m dg-xs dg-mute">ignored</T>
+      <T x={344} y={170} c="dg-m dg-xs dg-mute">ignored</T>
 
       <Box x={400} y={150} w={240} h={98} tone="accent" />
       <T x={416} y={176} c="dg-b">Result</T>
@@ -345,6 +306,200 @@ function RobotsTrap() {
       <T x={416} y={222} c="dg-s dg-mute">Fix: repeat the Disallow lines</T>
       <T x={416} y={240} c="dg-s dg-mute">inside every named group</T>
     </>
+  )
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Sketch style (preview): pencil lines, deterministic jitter         */
+/* ------------------------------------------------------------------ */
+
+/** Small seeded PRNG so server and client draw identical wobbles. */
+function rng(seed: number) {
+  let state = seed >>> 0 || 1
+  return () => {
+    state ^= state << 13
+    state ^= state >>> 17
+    state ^= state << 5
+    return ((state >>> 0) % 10000) / 10000
+  }
+}
+
+type Tone = 'ink' | 'accent' | 'mute'
+
+/** The pencil-grain filter id for the diagram being drawn (unique per diagram). */
+const PencilId = createContext('')
+
+/** Deterministic seed from coordinates, so every shape wobbles differently but identically on server and client. */
+function seedOf(...values: number[]) {
+  let h = 2166136261
+  for (const v of values) {
+    h ^= Math.round(v * 10)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+function roughPath(x1: number, y1: number, x2: number, y2: number, r: () => number, amp = 2) {
+  const j = () => (r() - 0.5) * 2 * amp
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1
+  const ux = (x2 - x1) / len
+  const uy = (y2 - y1) / len
+  const bow = Math.min(len * 0.022, 4) * (r() < 0.5 ? -1 : 1)
+  const mx = (x1 + x2) / 2 + j() - uy * bow
+  const my = (y1 + y2) / 2 + j() + ux * bow
+  const sx = x1 - ux * r() * 4 + j() * 0.6
+  const sy = y1 - uy * r() * 4 + j() * 0.6
+  const ex = x2 + ux * r() * 4 + j() * 0.6
+  const ey = y2 + uy * r() * 4 + j() * 0.6
+  const f = (n: number) => n.toFixed(1)
+  return `M${f(sx)} ${f(sy)} Q${f(mx)} ${f(my)} ${f(ex)} ${f(ey)}`
+}
+
+function SLine({
+  x1,
+  y1,
+  x2,
+  y2,
+  seed,
+  tone = 'ink',
+  passes = 2,
+  dashed,
+}: {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  seed?: number
+  tone?: Tone
+  passes?: number
+  dashed?: boolean
+}) {
+  const filterId = useContext(PencilId)
+  const r = rng(seed ?? seedOf(x1, y1, x2, y2))
+  return (
+    <g className={`sk-ln sk-${tone}${dashed ? ' sk-dash' : ''}`} filter={filterId ? `url(#${filterId})` : undefined}>
+      {Array.from({ length: passes }, (_, i) => (
+        <path key={i} d={roughPath(x1, y1, x2, y2, r)} className={i ? 'sk-pass2' : undefined} />
+      ))}
+    </g>
+  )
+}
+
+function SBox({
+  x,
+  y,
+  w,
+  h,
+  seed,
+  tone = 'ink',
+  dashed,
+  hatch,
+}: {
+  x: number
+  y: number
+  w: number
+  h: number
+  seed?: number
+  tone?: Tone
+  dashed?: boolean
+  hatch?: boolean
+}) {
+  seed = seed ?? seedOf(x, y, w, h)
+  const r = rng(seed * 7 + 3)
+  const lines: ReactNode[] = []
+  if (hatch) {
+    for (let k = -h; k < w; k += 9) {
+      const ax = Math.max(x, x + k)
+      const ay = y + h - Math.max(0, -k)
+      const len = Math.min(w - Math.max(0, k), h - Math.max(0, -k))
+      if (len < 6) continue
+      const bx = ax + len
+      const by = ay - len
+      lines.push(<path key={k} d={roughPath(ax + 2, ay - 2, bx - 2, by + 2, r, 0.6)} />)
+    }
+  }
+  return (
+    <g>
+      {hatch ? <g className={`sk-hatch sk-${tone}`}>{lines}</g> : null}
+      <SLine x1={x} y1={y} x2={x + w} y2={y} seed={seed} tone={tone} dashed={dashed} />
+      <SLine x1={x + w} y1={y} x2={x + w} y2={y + h} seed={seed + 1} tone={tone} dashed={dashed} />
+      <SLine x1={x + w} y1={y + h} x2={x} y2={y + h} seed={seed + 2} tone={tone} dashed={dashed} />
+      <SLine x1={x} y1={y + h} x2={x} y2={y} seed={seed + 3} tone={tone} dashed={dashed} />
+    </g>
+  )
+}
+
+function SArrow({
+  x1,
+  y1,
+  x2,
+  y2,
+  seed,
+  tone = 'ink',
+  dashed,
+}: {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  seed?: number
+  tone?: Tone
+  dashed?: boolean
+}) {
+  seed = seed ?? seedOf(x1, y1, x2, y2)
+  const angle = Math.atan2(y2 - y1, x2 - x1)
+  const size = 9
+  const hx1 = x2 - size * Math.cos(angle - 0.5)
+  const hy1 = y2 - size * Math.sin(angle - 0.5)
+  const hx2 = x2 - size * Math.cos(angle + 0.5)
+  const hy2 = y2 - size * Math.sin(angle + 0.5)
+  return (
+    <g>
+      <SLine x1={x1} y1={y1} x2={x2} y2={y2} seed={seed} tone={tone} dashed={dashed} />
+      <SLine x1={hx1} y1={hy1} x2={x2} y2={y2} seed={seed + 11} tone={tone} passes={1} />
+      <SLine x1={hx2} y1={hy2} x2={x2} y2={y2} seed={seed + 12} tone={tone} passes={1} />
+    </g>
+  )
+}
+
+function SCross({ x, y, seed = seedOf(x, y), size = 8 }: { x: number; y: number; seed?: number; size?: number }) {
+  return (
+    <g>
+      <SLine x1={x - size} y1={y - size} x2={x + size} y2={y + size} seed={seed} tone="accent" />
+      <SLine x1={x - size} y1={y + size} x2={x + size} y2={y - size} seed={seed + 1} tone="accent" />
+    </g>
+  )
+}
+
+type BoxTone = 'ink' | 'accent' | 'mute' | 'fill'
+
+/** A box. 'fill' is a shaded panel: soft paper fill with a light pencil outline. */
+function Box({ x, y, w, h, tone = 'ink', dashed, hatch }: { x: number; y: number; w: number; h: number; tone?: BoxTone; dashed?: boolean; hatch?: boolean }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} className={tone === 'fill' ? 'sk-panel' : 'sk-paper'} />
+      <SBox x={x} y={y} w={w} h={h} tone={tone === 'fill' ? 'mute' : tone} dashed={dashed} hatch={hatch} />
+    </g>
+  )
+}
+
+function Arrow(props: { x1: number; y1: number; x2: number; y2: number; tone?: Tone; dashed?: boolean }) {
+  return <SArrow {...props} />
+}
+
+function Cross({ x, y, size = 7 }: { x: number; y: number; size?: number }) {
+  return <SCross x={x} y={y} size={size} />
+}
+
+function PencilFilter({ id }: { id: string }) {
+  return (
+    <defs>
+      <filter id={id} x="-2%" y="-2%" width="104%" height="104%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="grain" />
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.2" />
+      </filter>
+    </defs>
   )
 }
 
@@ -368,7 +523,10 @@ export function Diagram({ name, alt }: { name: DiagramName; alt: string }) {
       preserveAspectRatio="xMidYMin meet"
     >
       <title id={titleId}>{alt}</title>
-      <Body />
+      <PencilFilter id={`sk-${name}`} />
+      <PencilId.Provider value={`sk-${name}`}>
+        <Body />
+      </PencilId.Provider>
     </svg>
   )
 }

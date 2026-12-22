@@ -231,6 +231,11 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
+"@fontsource-variable/caveat@^5":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/caveat/-/caveat-5.3.1.tgz#391d0bc22d18dc8e7d5f267bde70ab45cd5ef922"
+  integrity sha512-8fgFbsdZ9haWtTiHyBpojgjfTp+fKiy6zJYS7dLCFS9eY5gm+qbmBk/+u4V0OhfXHR3mokwuyOq5NLqG88rVHA==
+
 "@fontsource-variable/fraunces@^5.3.0":
   version "5.3.0"
   resolved "https://registry.yarnpkg.com/@fontsource-variable/fraunces/-/fraunces-5.3.0.tgz#6c8a69a0dcac753643a04e068ed2ad5689e99229"

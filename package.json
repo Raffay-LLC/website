@@ -14,6 +14,7 @@
     "drafts:preview": "npx --no-install vite preview --outDir dist-drafts"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^5",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
