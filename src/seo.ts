@@ -15,7 +15,8 @@ export type RouteMeta = {
   ogType: 'profile' | 'article'
 }
 
-const HOME_DESCRIPTION = `${PROFILE.name} is a staff-level product engineer and the founder of Tiercel. He ships AI products end to end: Finly, Investolio and Reelife. Based in Lahore, Pakistan.`
+const HOME_DESCRIPTION =
+  'Raffay Sajjad is a Technical Lead at Trafilea and founder of Tiercel, based in Lahore. He builds software systems and investigates how AI agents can be evaluated and run reliably in production.'
 
 export function projectFor(route: string): Project | undefined {
   const m = /^\/work\/([a-z-]+)$/.exec(route)
@@ -35,7 +36,7 @@ export function routeMeta(route: string): RouteMeta {
   }
   return {
     route: '/',
-    title: `${PROFILE.name} | ${PROFILE.headline}`,
+    title: `${PROFILE.name} — ${PROFILE.headline}`,
     description: HOME_DESCRIPTION,
     canonical: `${SITE.url}/`,
     ogType: 'profile',
@@ -91,18 +92,15 @@ function person() {
     name: PROFILE.name,
     url: `${SITE.url}/`,
     image: `${SITE.url}${PROFILE.photo}`,
-    jobTitle: PROFILE.role,
-    description: `${PROFILE.name} is a staff-level product engineer and the founder of Tiercel, an independent company that builds AI-powered apps like Finly and Investolio.`,
+    jobTitle: 'Technical Lead',
+    description: HOME_DESCRIPTION,
     email: `mailto:${PROFILE.email}`,
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Lahore',
       addressCountry: 'PK',
     },
-    worksFor: [
-      { '@type': 'Organization', name: 'Tiercel', url: 'https://tiercel.io' },
-      { '@type': 'Organization', name: 'Trafilea Inc.', url: 'https://trafilea.com' },
-    ],
+    worksFor: { '@type': 'Organization', name: 'Trafilea', url: 'https://trafilea.com' },
     alumniOf: [
       { '@type': 'CollegeOrUniversity', name: 'Lahore University of Management Sciences (LUMS)' },
       {
@@ -126,12 +124,7 @@ function person() {
       'Shopify apps',
       'AWS',
     ],
-    sameAs: [
-      'https://tiercel.io',
-      'https://heyfinly.com',
-      'https://apps.shopify.com/reelife',
-      ...LINKS.map((l) => l.href),
-    ],
+    sameAs: [...LINKS.map((l) => l.href), 'https://tiercel.io'],
   }
 }
 
