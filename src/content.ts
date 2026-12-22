@@ -475,7 +475,7 @@ export const PROJECTS: Project[] = [
     display: 'Trafilea',
     tagline: 'Tech lead for the Business Support engineering group.',
     homeSummary:
-      'I lead the Business Support engineering group and much of our applied AI work: an agentic CRO system in production, the reliability of our multi-agent platform, and getting Shapermint ready for AI shopping agents. Plus the storefront, releases and on-call across several brands.',
+      'I lead the Business Support engineering group and much of our applied AI work: agent systems in production, the reliability of our multi-agent platform, and making our storefronts readable to AI agents. Plus the storefront, releases and on-call across several brands.',
     kind: 'employer',
     period: 'July 2022 – present',
     role: 'Technical Lead, Business Support',
@@ -496,10 +496,6 @@ export const PROJECTS: Project[] = [
       "Ran the pilot that moved the team's AI coding tools onto a model router, starting with open-weight models such as DeepSeek and GLM alongside the usual commercial ones.",
     ],
     projects: [
-      {
-        title: 'Letting AI shopping agents buy directly',
-        body: "Retailers have started opening their stores to AI agents that shop on a customer's behalf. I was asked to lead Shapermint's work on this: finding the gaps between our storefront and what these agents need, and making the store something an agent can browse and buy from directly.",
-      },
       {
         title: 'Agentic CRO in production',
         body: 'A set of agents that takes a conversion idea from feedback through to an approved, buildable test spec, with a person approving each step. I built and shipped the production version. Later runs got noticeably faster and stopped producing agent errors, and when an approved step is revised, the work built on the old version is flagged as out of date.',
