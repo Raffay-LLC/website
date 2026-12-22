@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Raffay Sajjad — Open Graph card</title>
+    <style>
+      @font-face {
+        font-family: 'Fraunces Variable';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: block;
+        src: url('../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2')
+          format('woff2-variations');
+      }
+
+      @font-face {
+        font-family: 'Geist Variable';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: block;
+        src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
+          format('woff2-variations');
+      }
+
+      @font-face {
+        font-family: 'Geist Mono Variable';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: block;
+        src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
+          format('woff2-variations');
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        overflow: hidden;
+        background: #f4f1ea;
+        color: #14130f;
+      }
+
+      .card {
+        width: 1200px;
+        height: 630px;
+        padding: 78px 96px 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+        font-weight: 420;
+        font-size: 158px;
+        line-height: 0.92;
+        letter-spacing: -0.04em;
+        font-variation-settings: 'opsz' 144;
+        white-space: nowrap;
+      }
+
+      .role {
+        margin: 30px 0 0;
+        font-family: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-weight: 450;
+        font-size: 42px;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+      }
+
+      .rule {
+        width: 100%;
+        height: 2px;
+        background: #2438e8;
+        margin: 0 0 26px;
+      }
+
+      .meta {
+        margin: 0;
+        font-family: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+        font-weight: 450;
+        font-size: 24px;
+        line-height: 1.2;
+        letter-spacing: 0.005em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div>
+        <h1>Raffay Sajjad</h1>
+        <p class="role">Technical Lead &amp; Applied AI Engineer</p>
+      </div>
+      <footer>
+        <div class="rule"></div>
+        <p class="meta">raffaysajjad.com · Lahore, Pakistan</p>
+      </footer>
+    </main>
+  </body>
+</html>
