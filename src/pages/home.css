@@ -368,6 +368,11 @@
   text-decoration: none;
 }
 
+.home-work-links a {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 .home-work-links a::after {
   content: '→';
   display: inline-block;

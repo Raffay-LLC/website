@@ -252,7 +252,10 @@
         "Store migrations onto a new commerce platform, including CMS-driven banners and transition assets.",
         "Took over the demand-planning and shortage-planning tool in a handover. I maintain it and I'm reviewing how it should scale.",
         "Work on an internal multi-agent workspace where a planner agent hands tasks to specialist agents that call business tools through MCP, plus an agent that triages A/B test feedback to shorten the time to approval.",
-        "Before the lead role I worked on React and Next.js storefront performance and moved applications onto AWS EC2 with Docker."
+        "Before the lead role I worked on React and Next.js storefront performance and moved applications onto AWS EC2 with Docker.",
+        "Set up a separate repository where designers and stakeholders build landing pages with AI tools, published on the storefront without touching the main codebase. The first winning funnel built this way went live in 2026.",
+        "Lead incident fixes on the storefront, for example a promotion bug where conflicting tags meant main funnels stopped receiving a gift pack.",
+        "Ran the pilot that moved the team's AI coding tools onto a model router, starting with open-weight models such as DeepSeek and GLM alongside the usual commercial ones."
       ],
       "built": [
         "Run the group day to day: code review and merges, releases, cloud access, and chasing blockers with other teams.",

@@ -108,6 +108,22 @@ export default function Work({ project }: { project: Project }) {
           </section>
         ) : null}
 
+        {project.projects?.length ? (
+          <section className="work-section" aria-labelledby="projects-h">
+            <h2 id="projects-h" className="work-h2">
+              Selected projects
+            </h2>
+            <div className="work-projects">
+              {project.projects.map((item) => (
+                <div key={item.title} className="work-project">
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {project.decisions?.length ? (
           <section className="work-section" aria-labelledby="decisions-h">
             <h2 id="decisions-h" className="work-h2">
