@@ -1,0 +1,415 @@
+/*
+ * Writing system. Uses the shared tokens in src/index.css so light and dark
+ * mode follow automatically. No shadows, gradients or motion.
+ */
+
+.wr-page {
+  padding: clamp(32px, 6vw, 72px) 0 clamp(56px, 10vw, 112px);
+}
+
+/* Index ---------------------------------------------------------------- */
+
+.wr-index {
+  max-width: 880px;
+}
+
+.wr-index-title {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  font-weight: 450;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 72;
+}
+
+.wr-intro {
+  max-width: 62ch;
+  margin-top: 16px;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.wr-meta {
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.7rem;
+}
+
+.wr-featured {
+  margin-top: clamp(32px, 5vw, 56px);
+  padding: 22px 0 26px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.wr-featured-title {
+  margin-top: 10px;
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+  font-weight: 450;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-variation-settings: 'opsz' 48;
+  overflow-wrap: anywhere;
+}
+
+.wr-featured-title a {
+  text-decoration: none;
+}
+
+.wr-featured-title a:hover,
+.wr-featured-title a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.wr-featured-summary {
+  margin-top: 12px;
+  max-width: 64ch;
+  color: var(--ink-2);
+}
+
+.wr-list {
+  margin-top: clamp(28px, 4vw, 44px);
+  border-top: 1px solid var(--ink);
+}
+
+.wr-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wr-item time {
+  flex: none;
+  min-width: 7.25rem;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  font-weight: 450;
+}
+
+.wr-item-title {
+  flex: 1 1 16rem;
+  min-width: 0;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2.6vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 40;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.wr-item-title:hover,
+.wr-item-title:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.wr-item-kind,
+.wr-item-ext {
+  flex: none;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+}
+
+/* Article -------------------------------------------------------------- */
+
+.wr-back {
+  max-width: 68ch;
+  margin: 0 auto 28px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+.wr-back a {
+  text-decoration: none;
+}
+
+.wr-back a:hover,
+.wr-back a:focus-visible {
+  text-decoration: underline;
+}
+
+.wr-article {
+  max-width: 68ch;
+  margin-inline: auto;
+  font-family: var(--sans);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.wr-head {
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.wr-title {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-size: clamp(2rem, 6.5vw, 3.2rem);
+  font-weight: 450;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 64;
+  overflow-wrap: anywhere;
+}
+
+.wr-byline {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.wr-lede {
+  margin-top: 20px;
+  font-size: 1.2rem;
+  line-height: 1.55;
+}
+
+.wr-toc {
+  margin: 0 0 clamp(28px, 4vw, 40px);
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.wr-toc-label {
+  margin-bottom: 8px;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.wr-toc ol {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+.wr-toc a {
+  text-decoration: none;
+}
+
+.wr-toc a:hover,
+.wr-toc a:focus-visible {
+  text-decoration: underline;
+}
+
+.wr-body > * + * {
+  margin-top: 1.15em;
+}
+
+.wr-body h2,
+.wr-body h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 84px;
+  overflow-wrap: anywhere;
+}
+
+.wr-body h2 {
+  margin-top: 1.9em;
+  font-size: 1.75rem;
+  font-variation-settings: 'opsz' 44;
+}
+
+.wr-body h3 {
+  margin-top: 1.6em;
+  font-size: 1.35rem;
+  font-variation-settings: 'opsz' 36;
+}
+
+.wr-body > h2:first-child,
+.wr-body > h3:first-child {
+  margin-top: 0;
+}
+
+.wr-body code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--paper-2);
+  padding: 0.12em 0.32em;
+  border-radius: 2px;
+}
+
+.wr-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.wr-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wr-body pre {
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  width: max-content;
+  min-width: 100%;
+}
+
+.wr-body pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.wr-caption {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.wr-body ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+
+.wr-body ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+
+.wr-body li + li {
+  margin-top: 0.45em;
+}
+
+.wr-quote {
+  margin: 1.6em 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--accent);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  font-variation-settings: 'opsz' 36;
+}
+
+.wr-cite {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+}
+
+.wr-body table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 480px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.wr-body caption {
+  caption-side: top;
+  padding-bottom: 8px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  text-align: left;
+}
+
+.wr-body th,
+.wr-body td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.wr-body th {
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+
+.wr-figure {
+  margin: 1.8em 0;
+}
+
+.wr-figure img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.wr-figure figcaption {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.wr-note {
+  margin: 1.6em 0;
+  padding: 14px 16px;
+  border-left: 2px solid var(--rule);
+  background: var(--paper-2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.wr-note p {
+  margin: 0;
+}
+
+.wr-links,
+.wr-refs {
+  margin-top: clamp(32px, 5vw, 52px);
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.wr-links h2,
+.wr-refs h2 {
+  margin-bottom: 12px;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.wr-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.wr-refs ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.4em;
+  list-style: decimal;
+  font-size: 0.95rem;
+}
+
+.wr-ref-pub {
+  color: var(--ink-2);
+}
+
+@media (max-width: 480px) {
+  .wr-item time {
+    min-width: 0;
+  }
+}

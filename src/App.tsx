@@ -4,7 +4,10 @@ import { toggleTheme, useModKey } from './lib/utils'
 import { Palette } from './components/Palette'
 import Home from './pages/Home'
 import Work from './pages/Work'
+import Writing from './pages/Writing'
+import Article from './pages/Article'
 import { projectFor } from './seo'
+import { articleBySlug } from './writing'
 
 function Header({ route }: { route: string }) {
   const base = route === '/' ? '' : '/'
@@ -68,13 +71,23 @@ function Footer() {
 
 export default function App({ route }: { route: string }) {
   const project = projectFor(route)
+  const writingSlug = route.startsWith('/writing/') ? route.slice('/writing/'.length) : null
+  const article = writingSlug ? articleBySlug(writingSlug) : undefined
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
       <Header route={route} />
-      {project ? <Work project={project} /> : <Home />}
+      {route === '/writing' ? (
+        <Writing />
+      ) : article ? (
+        <Article article={article} />
+      ) : project ? (
+        <Work project={project} />
+      ) : (
+        <Home />
+      )}
       <Footer />
       <Toaster />
     </>

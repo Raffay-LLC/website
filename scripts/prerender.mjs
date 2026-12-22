@@ -4,19 +4,31 @@
 //     <route>/index.html, which Netlify would 301 to a trailing slash) so that
 //     crawlers that do not run JavaScript see the full page;
 //   - writes dist/sitemap.xml from the same route list;
+//   - writes dist/feed.xml (RSS 2.0) for local articles and the archive;
 //   - writes netlify/functions/knowledge.json, the content the "Ask about my
-//     work" function is grounded in.
+//     work" function is grounded in (skipped in drafts builds).
 import { readFile, writeFile, mkdir, rm, readdir } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
-const dist = path.join(root, 'dist')
+const draftsMode = process.env.DRAFTS === '1'
+const dist = path.join(root, draftsMode ? 'dist-drafts' : 'dist')
 const ssrDir = path.join(root, 'dist-ssr')
 
-const { render, ROUTES, SITE, buildKnowledge } = await import(
-  pathToFileURL(path.join(ssrDir, 'entry-server.js')).href
-)
+const {
+  render,
+  ROUTES,
+  SITE,
+  buildKnowledge,
+  ARCHIVE,
+  ARTICLES,
+  WRITING_INTRO,
+  validateArticles,
+} = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)
+
+// Fail the build on a bad article, before writing any output.
+validateArticles(ARTICLES, { allowDrafts: draftsMode })
 
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 for (const marker of ['<div id="root"></div>', '<!--jsonld-->', '<!--meta-->', '<title>Raffay Sajjad</title>']) {
@@ -47,22 +59,86 @@ for (const route of ROUTES) {
   console.log(`prerendered ${route} -> ${path.relative(root, out)} (${page.length} bytes)`)
 }
 
+function lastmodFor(route) {
+  if (route.startsWith('/writing/')) {
+    const slug = route.slice('/writing/'.length)
+    const article = ARTICLES.find((a) => a.slug === slug)
+    if (article) return article.updated ?? article.published
+  }
+  return SITE.lastmod
+}
+
 const urls = ROUTES.map((route) => {
   const loc = route === '/' ? `${SITE.url}/` : `${SITE.url}${route}`
   const priority = route === '/' ? '1.0' : '0.7'
-  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${SITE.lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n  </url>`
+  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmodFor(route)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n  </url>`
 }).join('\n')
 await writeFile(
   path.join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
 )
-console.log(`wrote dist/sitemap.xml (${ROUTES.length} urls)`)
+console.log(`wrote ${path.relative(root, path.join(dist, 'sitemap.xml'))} (${ROUTES.length} urls)`)
 
-await mkdir(path.join(root, 'netlify/functions'), { recursive: true })
-await writeFile(
-  path.join(root, 'netlify/functions/knowledge.json'),
-  JSON.stringify(buildKnowledge(), null, 2) + '\n',
-)
-console.log('wrote netlify/functions/knowledge.json')
+const escXml = (value) =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+
+const feedItems = [
+  ...ARTICLES.map((article) => ({
+    title: article.title,
+    link: `${SITE.url}/writing/${article.slug}`,
+    date: article.published,
+    description: article.summary,
+  })),
+  ...ARCHIVE.map((entry) => ({
+    title: entry.title,
+    link: entry.href,
+    date: entry.date,
+  })),
+].sort((a, b) => b.date.localeCompare(a.date))
+
+const itemsXml = feedItems
+  .map((item) => {
+    const pubDate = new Date(`${item.date}T00:00:00Z`).toUTCString()
+    const lines = [
+      '    <item>',
+      `      <title>${escXml(item.title)}</title>`,
+      `      <link>${escXml(item.link)}</link>`,
+      `      <guid isPermaLink="true">${escXml(item.link)}</guid>`,
+      `      <pubDate>${escXml(pubDate)}</pubDate>`,
+      ...(item.description ? [`      <description>${escXml(item.description)}</description>`] : []),
+      '    </item>',
+    ]
+    return lines.join('\n')
+  })
+  .join('\n')
+
+const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Raffay Sajjad — Writing</title>
+    <link>${SITE.url}/writing</link>
+    <description>${escXml(WRITING_INTRO)}</description>
+    <language>en</language>
+    <atom:link href="${SITE.url}/feed.xml" rel="self" type="application/rss+xml" />
+${itemsXml}
+  </channel>
+</rss>
+`
+await writeFile(path.join(dist, 'feed.xml'), feed)
+console.log(`wrote ${path.relative(root, path.join(dist, 'feed.xml'))}`)
+
+if (!draftsMode) {
+  await mkdir(path.join(root, 'netlify/functions'), { recursive: true })
+  await writeFile(
+    path.join(root, 'netlify/functions/knowledge.json'),
+    JSON.stringify(buildKnowledge(), null, 2) + '\n',
+  )
+  console.log('wrote netlify/functions/knowledge.json')
+}
 
 await rm(ssrDir, { recursive: true, force: true })
