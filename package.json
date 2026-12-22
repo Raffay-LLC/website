@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test": "yarn build && yarn validate",
     "lint": "eslint .",
     "preview": "vite preview",
     "drafts": "DRAFTS=1 yarn build",
