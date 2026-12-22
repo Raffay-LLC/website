@@ -142,7 +142,7 @@ export const SITE = {
   /** Where the field notes live. */
   notesBase: 'https://tiercel.io/notes',
   /** Sitemap <lastmod>. Bump together with PROFILE.updated. */
-  lastmod: '2026-10-19',
+  lastmod: '2026-12-22',
 }
 
 export const PROFILE: Profile = {
@@ -163,8 +163,8 @@ export const PROFILE: Profile = {
   photo: '/founder.webp',
   photoAlt:
     'Portrait of Raffay Sajjad, Technical Lead & Applied AI Engineer and founder of Tiercel, in a navy blazer and black sweater',
-  updated: 'Oct 2026',
-  updatedIso: '2026-10',
+  updated: 'December 2026',
+  updatedIso: '2026-12-22',
 }
 
 /** Hero copy. */

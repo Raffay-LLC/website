@@ -1,4 +1,5 @@
-import { PROFILE } from './content'
+import { useEffect, useRef, useState } from 'react'
+import { LINKS, PROFILE } from './content'
 import { LocalTime, Toaster } from './components/Bits'
 import { toggleTheme, useModKey } from './lib/utils'
 import { Palette } from './components/Palette'
@@ -9,15 +10,40 @@ import Article from './pages/Article'
 import { projectFor } from './seo'
 import { articleBySlug } from './writing'
 
+const NAV_LINKS: [string, string][] = [
+  ['Work', '#work'],
+  ['Experiments', '#experiments'],
+  ['Writing', '/writing'],
+  ['About', '#about'],
+  ['Contact', '#contact'],
+]
+
 function Header({ route }: { route: string }) {
   const base = route === '/' ? '' : '/'
-  const links = [
-    ['Work', '#work'],
-    ['Experience', '#experience'],
-    ['Now', '#now'],
-    ['Writing', '#writing'],
-    ['Contact', '#contact'],
-  ]
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeMenu()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  function closeMenu() {
+    setOpen(false)
+    window.setTimeout(() => menuRef.current?.focus(), 0)
+  }
+
+  function hrefFor(href: string) {
+    return href.startsWith('#') ? `${base}${href}` : href
+  }
+
   return (
     <header className="bar">
       <div className="wrap bar-in">
@@ -25,13 +51,34 @@ function Header({ route }: { route: string }) {
           <span className="brand-mark" aria-hidden="true" />
           {PROFILE.name}
         </a>
-        <nav aria-label="Sections">
+        <button
+          ref={menuRef}
+          type="button"
+          className="menu-btn"
+          aria-expanded={open}
+          aria-controls="site-nav"
+          onClick={() => setOpen((value) => !value)}
+        >
+          Menu
+        </button>
+        <nav id="site-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Sections">
           <ul className="nav">
-            {links.map(([label, hash]) => (
-              <li key={hash}>
-                <a href={`${base}${hash}`}>{label}</a>
-              </li>
-            ))}
+            {NAV_LINKS.map(([label, href]) => {
+              const current = href === '/writing' && (route === '/writing' || route.startsWith('/writing/'))
+              return (
+                <li key={href}>
+                  <a
+                    href={hrefFor(href)}
+                    aria-current={current ? 'page' : undefined}
+                    onClick={() => {
+                      if (open) closeMenu()
+                    }}
+                  >
+                    {label}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </nav>
         <div className="bar-right">
@@ -51,18 +98,24 @@ function Footer() {
     <footer className="foot">
       <div className="wrap foot-in">
         <p>
-          © 2026 {PROFILE.name}. Made with ❤️. Updated <time dateTime={PROFILE.updatedIso}>{PROFILE.updated}</time>.
+          © 2026 {PROFILE.name} · {PROFILE.location}
         </p>
+        <nav className="foot-links" aria-label="Footer">
+          <a href={`mailto:${PROFILE.email}`}>Email</a>
+          {LINKS.map((link) => (
+            <a key={link.label} href={link.href}>
+              {link.label}
+            </a>
+          ))}
+          <a href="/feed.xml">RSS</a>
+        </nav>
         <p className="foot-keys mono">
-          <span>
-            <kbd className="kbd">{mod === '⌘' ? '⌘K' : `${mod} K`}</kbd> jump
-          </span>
-          <span>
-            <kbd className="kbd">/</kbd> ask
-          </span>
           <button type="button" className="link-btn" onClick={toggleTheme}>
             Switch theme
           </button>
+          <span>
+            <kbd className="kbd">{mod === '⌘' ? '⌘K' : `${mod} K`}</kbd> jump
+          </span>
         </p>
       </div>
     </footer>
