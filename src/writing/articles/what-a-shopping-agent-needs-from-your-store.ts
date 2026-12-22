@@ -76,7 +76,7 @@ const article: Article = {
     },
     {
       type: 'p',
-      text: "Page weight matters here in a way it doesn't for people. Agent page readers have size limits, and you don't control them. When I built one, the first version refused anything over 2 MB of raw HTML, and it turned out that ordinary storefront product pages are several megabytes of markup around a few kilobytes of copy a person would read. The agent refused normal pages and carried on without them. We fixed our reader to measure the extracted text instead. External agents won't fix theirs for you.",
+      text: "Page weight matters here in a way it doesn't for people. Agent page readers have size limits, and you don't control them. The page reader on the agents I work on first refused anything over 2 MB of raw HTML, and it turned out that ordinary storefront product pages are several megabytes of markup around a few kilobytes of copy a person would read. The agent refused normal pages and carried on without them. We fixed our reader to measure the extracted text instead. External agents won't fix theirs for you.",
     },
     {
       type: 'p',
@@ -89,7 +89,7 @@ const article: Article = {
 curl -sL https://your-store.com/products/some-product | wc -c
 
 # Is the price in the HTML at all, before any JavaScript runs?
-curl -sL https://your-store.com/products/some-product | grep -o '49\.00' | head -1`,
+curl -sL https://your-store.com/products/some-product | grep -o '79\.00' | head -1`,
       caption: 'If the price, variants, shipping line or reviews are missing from the raw HTML, an agent that does not render JavaScript will not see them.',
     },
     { type: 'h2', text: 'Structured data that answers the buyer’s questions', id: 'structured-data' },
@@ -230,7 +230,7 @@ const parsed = raw.map((block) => {
   catch { return { error: block.includes('&quot;') ? 'HTML-encoded JSON-LD' : 'invalid JSON' } }
 })
 const items = parsed.flatMap((d) => d['@graph'] ?? [d])
-const product = items.find((d) => ['Product', 'ProductGroup'].includes(d['@type']))
+const product = items.find((d) => [d['@type']].flat().some((t) => t === 'Product' || t === 'ProductGroup'))
 const offer = [product?.offers ?? product?.hasVariant?.[0]?.offers].flat()[0]
 
 const text = html

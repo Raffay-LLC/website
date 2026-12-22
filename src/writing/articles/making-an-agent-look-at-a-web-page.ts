@@ -84,7 +84,7 @@ const article: Article = {
     },
     {
       type: 'p',
-      text: "The tool description had the same contradiction. It said the tool adds an item when the cart is empty, while the agent's own instructions said never add an item yourself. The description is the text the model reads when it decides how to call a tool, so when it disagrees with the instructions, the model gets two orders and follows one at random. Now they all say the same thing: an empty cart is a fact, reported in one line.",
+      text: "The tool description had the same contradiction. It said the tool adds an item when the cart is empty, while the agent's own instructions said never add an item yourself. The description is the text the model reads when it decides how to call a tool, so when it disagrees with the instructions, the model gets two orders and there is no telling which one it will follow. Now they all say the same thing: an empty cart is a fact, reported in one line.",
     },
     {
       type: 'p',

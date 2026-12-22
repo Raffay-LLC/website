@@ -97,7 +97,7 @@ const article: Article = {
     },
     {
       type: 'p',
-      text: "The fix that looks more robust is a fallback: if an MCP server cannot be resolved, drop it and carry on. It is a two-line change and most reviews would approve it. I didn't write it.",
+      text: "The fix that looks more robust is a fallback: if an MCP server cannot be resolved, drop it and carry on. It is a small change and an easy one to approve. I didn't write it.",
     },
     {
       type: 'p',
