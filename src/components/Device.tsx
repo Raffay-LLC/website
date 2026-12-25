@@ -37,7 +37,7 @@ function prepareVideo(el: HTMLVideoElement) {
  * once the video reports `playing`, so the screen never shows a blank, a black
  * frame or a native play button, whatever the browser decides.
  */
-export function DeviceVideo({ clip, eager = false }: { clip: Clip; eager?: boolean }) {
+function DeviceVideo({ clip }: { clip: Clip }) {
   const ref = useRef<HTMLVideoElement | null>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const visible = useRef(false)
@@ -137,7 +137,7 @@ export function DeviceVideo({ clip, eager = false }: { clip: Clip; eager?: boole
         muted
         loop
         playsInline
-        preload={eager ? 'auto' : 'metadata'}
+        preload="metadata"
         poster={clip.poster}
         aria-label={clip.alt}
       >
@@ -150,8 +150,7 @@ export function DeviceVideo({ clip, eager = false }: { clip: Clip; eager?: boole
         alt={clip.alt}
         width={480}
         height={1043}
-        loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : 'auto'}
+        loading="lazy"
         decoding="async"
         aria-hidden="true"
       />
@@ -165,15 +164,7 @@ export function DeviceVideo({ clip, eager = false }: { clip: Clip; eager?: boole
  * rectangle and corner radius, so the frame's own bezel, camera cut-out and
  * edge highlights draw on top of it.
  */
-export function Device({
-  kind,
-  clip,
-  eager = false,
-}: {
-  kind: DeviceKind
-  clip: Clip
-  eager?: boolean
-}) {
+export function Device({ kind, clip }: { kind: DeviceKind; clip: Clip }) {
   const frame = devices[kind]
   const { screen } = frame
   return (
@@ -188,7 +179,7 @@ export function Device({
         alt=""
         width={frame.width}
         height={frame.height}
-        loading={eager ? 'eager' : 'lazy'}
+        loading="lazy"
         aria-hidden="true"
       />
       <div
@@ -204,7 +195,7 @@ export function Device({
           } as CSSProperties
         }
       >
-        <DeviceVideo clip={clip} eager={eager} />
+        <DeviceVideo clip={clip} />
       </div>
       <img
         className="device-frame"
@@ -212,8 +203,7 @@ export function Device({
         alt=""
         width={frame.width}
         height={frame.height}
-        loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : 'auto'}
+        loading="lazy"
         aria-hidden="true"
       />
     </div>

@@ -6,14 +6,7 @@ import { isSafeUrl } from './inline'
 import type { ArchiveEntry, Article, ArticleKind, Block } from './types'
 
 export const WRITING_INTRO =
-  "Notes on things I've built and what went wrong along the way. Older notes were published on Tiercel's site and link there with their original dates."
-
-export const KIND_LABEL: Record<ArticleKind, string> = {
-  experiment: 'Experiment',
-  'technical-note': 'Technical note',
-  analysis: 'Analysis',
-  commentary: 'Commentary',
-}
+  "Notes on things I've built and what went wrong along the way."
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { LINKS, PROFILE } from './content'
-import { LocalTime, Toaster } from './components/Bits'
-import { toggleTheme, useModKey } from './lib/utils'
+import { Toaster } from './components/Bits'
+import { toggleTheme } from './lib/utils'
+import { AnalyticsNotice } from './components/Consent'
 import { Palette } from './components/Palette'
 import Home from './pages/Home'
 import Work from './pages/Work'
@@ -12,7 +13,6 @@ import { articleBySlug } from './writing'
 
 const NAV_LINKS: [string, string][] = [
   ['Work', '#work'],
-  ['Experiments', '#experiments'],
   ['Writing', '/writing'],
   ['About', '#about'],
   ['Contact', '#contact'],
@@ -48,7 +48,6 @@ function Header({ route }: { route: string }) {
     <header className="bar">
       <div className="wrap bar-in">
         <a className="brand" href="/" aria-label={`${PROFILE.name}, home`}>
-          <span className="brand-mark" aria-hidden="true" />
           {PROFILE.name}
         </a>
         <button
@@ -64,12 +63,13 @@ function Header({ route }: { route: string }) {
         <nav id="site-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Sections">
           <ul className="nav">
             {NAV_LINKS.map(([label, href]) => {
-              const current = href === '/writing' && (route === '/writing' || route.startsWith('/writing/'))
+              // Case studies belong to Work, articles to Writing.
+              const current = route.startsWith(href.replace('#', '/'))
               return (
                 <li key={href}>
                   <a
                     href={hrefFor(href)}
-                    aria-current={current ? 'page' : undefined}
+                    aria-current={current ? (route === href ? 'page' : 'true') : undefined}
                     onClick={() => {
                       if (open) closeMenu()
                     }}
@@ -81,25 +81,17 @@ function Header({ route }: { route: string }) {
             })}
           </ul>
         </nav>
-        <div className="bar-right">
-          <span className="clock mono" aria-label="Local time in Lahore">
-            <LocalTime timeZone={PROFILE.timeZone} city="Lahore" fallback="Lahore, PK" short />
-          </span>
-          <Palette route={route} />
-        </div>
+        <Palette route={route} />
       </div>
     </header>
   )
 }
 
 function Footer() {
-  const mod = useModKey()
   return (
     <footer className="foot">
       <div className="wrap foot-in">
-        <p>
-          © 2026 {PROFILE.name} · {PROFILE.location}
-        </p>
+        <p>© 2026 {PROFILE.name}</p>
         <nav className="foot-links" aria-label="Footer">
           <a href={`mailto:${PROFILE.email}`}>Email</a>
           {LINKS.map((link) => (
@@ -109,14 +101,10 @@ function Footer() {
           ))}
           <a href="/feed.xml">RSS</a>
         </nav>
-        <p className="foot-keys mono">
-          <button type="button" className="link-btn" onClick={toggleTheme}>
-            Switch theme
-          </button>
-          <span>
-            <kbd className="kbd">{mod === '⌘' ? '⌘K' : `${mod} K`}</kbd> jump
-          </span>
-        </p>
+        <button type="button" className="link-btn" onClick={toggleTheme}>
+          Switch theme
+        </button>
+        <AnalyticsNotice />
       </div>
     </footer>
   )

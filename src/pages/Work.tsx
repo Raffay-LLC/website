@@ -1,212 +1,173 @@
+import type { ReactNode } from 'react'
 import { PROJECTS, SITE, WRITING, type Project } from '../content'
 import { CLIPS } from '../clips'
 import { Arrow } from '../components/Bits'
 import { Device, MotionToggle } from '../components/Device'
 import './work.css'
 
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section className="work-section" aria-labelledby={id}>
+      <h2 id={id} className="work-h2">
+        {title}
+      </h2>
+      <div className="work-body">{children}</div>
+    </section>
+  )
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="work-list">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  )
+}
+
+function Topics({ items }: { items: { title: string; body: string }[] }) {
+  return (
+    <div className="work-topics">
+      {items.map((item) => (
+        <div key={item.title}>
+          <h3>{item.title}</h3>
+          {item.body.split('\n\n').map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function Work({ project }: { project: Project }) {
-  const projectIndex = PROJECTS.findIndex((p) => p.slug === project.slug)
-  const prev = projectIndex >= 0 ? PROJECTS[(projectIndex - 1 + PROJECTS.length) % PROJECTS.length] : undefined
-  const next = projectIndex >= 0 ? PROJECTS[(projectIndex + 1) % PROJECTS.length] : undefined
+  const index = PROJECTS.indexOf(project)
+  const prev = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length]
+  const next = PROJECTS[(index + 1) % PROJECTS.length]
   const notes = project.notes
     .map((slug) => WRITING.find((w) => w.slug === slug))
     .filter((w): w is NonNullable<typeof w> => !!w)
-  const evidence = [
+  // Links to more reading. The project's own site is already linked in the header.
+  const reading = [
     ...(project.evidence ?? []),
     ...notes.map((n) => ({ label: n.title, href: n.href ?? `${SITE.notesBase}/${n.slug}` })),
-  ].filter((item, i, all) => all.findIndex((other) => other.href === item.href) === i)
-  const hasDevices = project.devices.length > 0
+  ].filter((item, i, all) => item.href !== project.href && all.findIndex((other) => other.href === item.href) === i)
+
+  const facts: [string, string | undefined][] = [
+    ['Role', project.role],
+    ['Period', project.period],
+    ['Status', project.caseStatus],
+    ['Stack', project.stack.join(', ')],
+  ]
 
   return (
-    <main id="main" className="work-page">
-      <div className="work-shell">
-        <nav className="work-crumbs mono" aria-label="Breadcrumb">
-          <a href="/#work">
-            <Arrow dir="left" /> All work
-          </a>
-        </nav>
+    <main id="main" className="work-page wrap">
+      <p className="back-link">
+        <a className="arrow-link" href="/#work">
+          <Arrow dir="left" /> All work
+        </a>
+      </p>
 
-        <header className="work-head">
-          <p className="work-eyebrow mono">
-            {project.kind} · {project.period}
-          </p>
+      <header className="work-head">
+        <div>
           <h1 className="work-title">{project.display}</h1>
           <p className="work-summary">{project.tagline}</p>
-
-          <dl className="work-meta">
-            <div>
-              <dt className="mono">Role</dt>
-              <dd>{project.role}</dd>
-            </div>
-            {project.caseStatus ? (
-              <div>
-                <dt className="mono">Status</dt>
-                <dd>{project.caseStatus}</dd>
-              </div>
-            ) : null}
-            {project.stack.length ? (
-              <div>
-                <dt className="mono">Stack</dt>
-                <dd>{project.stack.join(' · ')}</dd>
-              </div>
-            ) : null}
-            {project.platforms ? (
-              <div>
-                <dt className="mono">Platforms</dt>
-                <dd>{project.platforms}</dd>
-              </div>
-            ) : null}
-          </dl>
-
-          {project.href && project.hrefLabel ? (
+          {project.href ? (
             <p className="work-external">
-              <a href={project.href}>
+              <a className="arrow-link" href={project.href}>
                 {project.hrefLabel} <Arrow dir="up-right" />
               </a>
             </p>
           ) : null}
-        </header>
+        </div>
+        <dl className="work-meta">
+          {facts.map(([label, value]) =>
+            value ? (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
+      </header>
 
-        {project.problemStatement ? (
-          <section className="work-section" aria-labelledby="problem-h">
-            <h2 id="problem-h" className="work-h2">
-              Problem and constraints
-            </h2>
-            <p className="work-problem">{project.problemStatement}</p>
-          </section>
-        ) : null}
-
-        {hasDevices ? (
-          <div className="work-media-wrap">
-            <div className="work-media">
-              {project.devices.map((d) => {
-                const clip = CLIPS[d.clip]
-                return (
-                  <figure key={d.clip} className="work-figure">
-                    <Device kind={d.kind} clip={clip} />
-                    <figcaption className="work-caption">{clip.alt}</figcaption>
-                  </figure>
-                )
-              })}
-            </div>
-            <div className="work-media-controls">
-              <MotionToggle />
-            </div>
+      {project.devices.length ? (
+        <div className="work-media">
+          <div className="work-devices">
+            {project.devices.map((d) => (
+              <Device key={d.clip} kind={d.kind} clip={CLIPS[d.clip]} />
+            ))}
           </div>
-        ) : null}
+          <MotionToggle />
+        </div>
+      ) : null}
 
-        {project.contribution?.length ? (
-          <section className="work-section" aria-labelledby="contribution-h">
-            <h2 id="contribution-h" className="work-h2">
-              What I did
-            </h2>
-            <ul className="work-list">
-              {project.contribution.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+      {project.impact?.length ? (
+        <Section id="impact-h" title="Impact">
+          <Bullets items={project.impact} />
+        </Section>
+      ) : null}
 
-        {project.projects?.length ? (
-          <section className="work-section" aria-labelledby="projects-h">
-            <h2 id="projects-h" className="work-h2">
-              Selected projects
-            </h2>
-            <div className="work-projects">
-              {project.projects.map((item) => (
-                <div key={item.title} className="work-project">
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
+      {project.problemStatement ? (
+        <Section id="problem-h" title="Problem">
+          <p>{project.problemStatement}</p>
+        </Section>
+      ) : null}
 
-        {project.decisions?.length ? (
-          <section className="work-section" aria-labelledby="decisions-h">
-            <h2 id="decisions-h" className="work-h2">
-              Decisions and trade-offs
-            </h2>
-            <div className="work-decisions">
-              {project.decisions.map((decision) => (
-                <div key={decision.title} className="work-decision">
-                  <h3>{decision.title}</h3>
-                  <p>{decision.body}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
+      {project.projects?.length ? (
+        <Section id="projects-h" title="Projects">
+          <Topics items={project.projects} />
+        </Section>
+      ) : null}
 
-        {project.outcomes.length ? (
-          <section className="work-section" aria-labelledby="results-h">
-            <h2 id="results-h" className="work-h2">
-              Results
-            </h2>
-            <dl className="work-results">
-              {project.outcomes.map((outcome) => (
-                <div key={outcome.label}>
-                  <dt>{outcome.figure}</dt>
-                  <dd>{outcome.label}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ) : null}
+      {project.contribution?.length ? (
+        <Section id="contribution-h" title={project.projects?.length ? 'Day to day' : 'What I did'}>
+          <Bullets items={project.contribution} />
+        </Section>
+      ) : null}
 
-        {project.limits?.length ? (
-          <section className="work-section" aria-labelledby="limits-h">
-            <h2 id="limits-h" className="work-h2">
-              Limits and open questions
-            </h2>
-            <ul className="work-list">
-              {project.limits.map((limit) => (
-                <li key={limit}>{limit}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+      {project.otherWork?.length ? (
+        <Section id="other-h" title="Problems solved along the way">
+          <Topics items={project.otherWork} />
+        </Section>
+      ) : null}
 
-        {evidence.length ? (
-          <section className="work-section" aria-labelledby="evidence-h">
-            <h2 id="evidence-h" className="work-h2">
-              Evidence
-            </h2>
-            <ul className="work-links">
-              {evidence.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href} target="_blank" rel="noopener">
-                    {item.label} <Arrow dir="up-right" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+      {project.decisions?.length ? (
+        <Section id="decisions-h" title="Decisions">
+          <Topics items={project.decisions} />
+        </Section>
+      ) : null}
 
-        {prev && next ? (
-          <nav className="work-pager" aria-label="More case studies">
-            <a
-              className="work-pager-link work-pager-prev"
-              href={`/work/${prev.slug}`}
-              aria-label={`Previous case study: ${prev.display}`}
-            >
-              <Arrow dir="left" />
-              <span>{prev.display}</span>
-            </a>
-            <a
-              className="work-pager-link work-pager-next"
-              href={`/work/${next.slug}`}
-              aria-label={`Next case study: ${next.display}`}
-            >
-              <span>{next.display}</span>
-              <Arrow />
-            </a>
-          </nav>
-        ) : null}
-      </div>
+      {project.limits?.length ? (
+        <Section id="limits-h" title="Limits">
+          <Bullets items={project.limits} />
+        </Section>
+      ) : null}
+
+      {reading.length ? (
+        <Section id="reading-h" title="Related writing">
+          <ul className="work-links">
+            {reading.map((item) => (
+              <li key={item.href}>
+                <a className="arrow-link" href={item.href}>
+                  {item.label} <Arrow dir={item.href.startsWith('/') ? 'right' : 'up-right'} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      <nav className="work-pager" aria-label="More case studies">
+        <a className="arrow-link" href={`/work/${prev.slug}`} aria-label={`Previous case study: ${prev.display}`}>
+          <Arrow dir="left" /> {prev.display}
+        </a>
+        <a className="arrow-link" href={`/work/${next.slug}`} aria-label={`Next case study: ${next.display}`}>
+          {next.display} <Arrow />
+        </a>
+      </nav>
     </main>
   )
 }

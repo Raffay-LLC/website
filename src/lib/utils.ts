@@ -1,33 +1,5 @@
 import { useSyncExternalStore } from 'react'
-
-export function displayUrl(href: string) {
-  return href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-}
-
-const formatters = new Map<string, Intl.DateTimeFormat>()
-
-function timeIn(timeZone: string): string {
-  let f = formatters.get(timeZone)
-  if (!f) {
-    f = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone })
-    formatters.set(timeZone, f)
-  }
-  return f.format(new Date()).replace(/\s?(AM|PM)/, (_, m: string) => ` ${m.toLowerCase()}`)
-}
-
-function subscribeClock(fn: () => void) {
-  const id = window.setInterval(fn, 15_000)
-  return () => window.clearInterval(id)
-}
-
-/** "9:42 pm", or an empty string on the server and before hydration. */
-export function useLocalTime(timeZone: string): string {
-  return useSyncExternalStore(
-    subscribeClock,
-    () => timeIn(timeZone),
-    () => '',
-  )
-}
+import { track } from './analytics'
 
 const reducedQuery = '(prefers-reduced-motion: reduce)'
 
@@ -71,6 +43,7 @@ export function toggleTheme() {
   } catch {
     /* storage unavailable: the choice lasts for this visit */
   }
+  track('theme_change', { item: next })
   toast(`${next === 'dark' ? 'Dark' : 'Light'} theme`)
 }
 
@@ -84,7 +57,7 @@ export function useModKey(): string {
 }
 
 /** Go to a section on the home page, from anywhere. */
-export function goTo(id: string, route: string, focusId?: string) {
+export function goTo(id: string, route: string) {
   if (route !== '/') {
     window.location.href = `/#${id}`
     return
@@ -93,10 +66,4 @@ export function goTo(id: string, route: string, focusId?: string) {
   if (!el) return
   el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   history.replaceState(null, '', `#${id}`)
-  if (focusId) {
-    window.setTimeout(
-      () => document.getElementById(focusId)?.focus({ preventScroll: true }),
-      prefersReducedMotion() ? 0 : 450,
-    )
-  }
 }

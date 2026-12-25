@@ -41,7 +41,7 @@ for (const marker of ['<div id="root"></div>', '<!--jsonld-->', '<!--meta-->', '
 // fallback face lands before first paint and the headline does not reflow.
 const assets = await readdir(path.join(dist, 'assets'))
 const preload = assets
-  .filter((f) => /^(fraunces-latin-opsz-(normal|italic)|geist-latin-wght-normal|geist-mono-latin-wght-normal)-.*\.woff2$/.test(f))
+  .filter((f) => /^(fraunces-latin-opsz-normal|geist-latin-wght-normal)-.*\.woff2$/.test(f))
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`)
   .join('\n    ')
 

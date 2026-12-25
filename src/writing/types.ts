@@ -33,7 +33,6 @@ export interface Article {
   author: string // 'Raffay Sajjad'
   kind: ArticleKind
   status: 'draft' | 'published'
-  featured?: boolean
   toc?: boolean
   references: Reference[]
   links?: { code?: string; data?: string; demo?: string }

@@ -20,7 +20,7 @@ export type RouteMeta = {
 }
 
 const HOME_DESCRIPTION =
-  'Raffay Sajjad is a Technical Lead at Trafilea and founder of Tiercel, based in Lahore. He builds software systems and investigates how AI agents can be evaluated and run reliably in production.'
+  'Raffay Sajjad leads AI initiatives as Applied AI Engineer and Technical Lead at Trafilea and is the founder of Tiercel, based in Lahore. He builds software systems and investigates how AI agents can be evaluated and run reliably in production.'
 
 export function projectFor(route: string): Project | undefined {
   const m = /^\/work\/([a-z-]+)$/.exec(route)
@@ -84,7 +84,7 @@ const esc = (s: string) =>
 export function headTags(route: string): { title: string; meta: string } {
   const m = routeMeta(route)
   const image = `${SITE.url}/og.png`
-  const imageAlt = `${PROFILE.name}: the model call is the easy part, I build the rest.`
+  const imageAlt = `${PROFILE.name}, ${PROFILE.role}`
   const lines = [
     `<meta name="description" content="${esc(m.description)}" />`,
     `<meta name="author" content="${esc(PROFILE.name)}" />`,
@@ -137,7 +137,7 @@ function person() {
     name: PROFILE.name,
     url: `${SITE.url}/`,
     image: `${SITE.url}${PROFILE.photo}`,
-    jobTitle: 'Technical Lead',
+    jobTitle: ['Applied AI Engineer', 'Technical Lead'],
     description: HOME_DESCRIPTION,
     email: `mailto:${PROFILE.email}`,
     address: {

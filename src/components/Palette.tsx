@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { animate } from 'motion'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { LINKS, PROFILE, PROJECTS } from '../content'
-import { copyText, currentTheme, goTo, prefersReducedMotion, toggleTheme, useModKey } from '../lib/utils'
+import { track } from '../lib/analytics'
+import { copyText, currentTheme, goTo, toggleTheme, useModKey } from '../lib/utils'
 
 type Item = {
   id: string
@@ -12,17 +12,9 @@ type Item = {
   run: () => void
 }
 
-function isTyping(target: EventTarget | null) {
-  const el = target as HTMLElement | null
-  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
-}
-
-/** Header button plus the ⌘K dialog. Also owns the global shortcuts. */
+/** Header button plus the ⌘K dialog. Also owns the global shortcut. */
 export function Palette({ route }: { route: string }) {
   const [open, setOpen] = useState(false)
-  // The dialog stays mounted while it plays its exit.
-  const [mounted, setMounted] = useState(false)
-  if (open && !mounted) setMounted(true)
   const mod = useModKey()
 
   useEffect(() => {
@@ -30,16 +22,11 @@ export function Palette({ route }: { route: string }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setOpen((o) => !o)
-        return
-      }
-      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(e.target)) {
-        e.preventDefault()
-        goTo('ask', route, 'ask-input')
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [route])
+  }, [])
 
   return (
     <>
@@ -57,30 +44,18 @@ export function Palette({ route }: { route: string }) {
           {mod === '⌘' ? '' : ' '}K
         </kbd>
       </button>
-      {mounted ? <PaletteDialog route={route} open={open} onClose={() => setOpen(false)} onExited={() => setMounted(false)} /> : null}
+      {open ? <PaletteDialog route={route} onClose={() => setOpen(false)} /> : null}
     </>
   )
 }
 
-const IN = { type: 'spring', stiffness: 520, damping: 33, mass: 0.8 } as const
-
-function PaletteDialog({ route, open, onClose, onExited }: { route: string; open: boolean; onClose: () => void; onExited: () => void }) {
-  const overlayRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const runAfter = useRef<(() => void) | null>(null)
-  const finish = () => {
-    onExited()
-    const run = runAfter.current
-    runAfter.current = null
-    // Let focus return to where it was, then act.
-    if (run) window.setTimeout(run, 0)
-  }
+function PaletteDialog({ route, onClose }: { route: string; onClose: () => void }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const items = useMemo<Item[]>(() => {
-    const go = (id: string, focusId?: string) => () => goTo(id, route, focusId)
+    const go = (id: string) => () => goTo(id, route)
     const open = (href: string) => () => {
       window.location.href = href
     }
@@ -89,9 +64,8 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
     }
     return [
       { id: 'work', group: 'Go to', label: 'Work', keywords: 'selected projects case studies', run: go('work') },
-      { id: 'experiments', group: 'Go to', label: 'Experiments', keywords: 'research', run: go('experiments') },
       { id: 'writing', group: 'Go to', label: 'Writing', keywords: 'notes articles', run: open('/writing') },
-      { id: 'about', group: 'Go to', label: 'About', keywords: 'bio experience education now', run: go('about') },
+      { id: 'about', group: 'Go to', label: 'About', keywords: 'bio experience education', run: go('about') },
       { id: 'contact', group: 'Go to', label: 'Contact', keywords: 'email reach', run: go('contact') },
       ...PROJECTS.map((p) => ({
         id: `p-${p.slug}`,
@@ -107,15 +81,11 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
         label: 'Copy email address',
         hint: PROFILE.email,
         keywords: 'contact mail',
-        run: () => void copyText(PROFILE.email, 'Email copied'),
+        run: () => {
+          track('contact_click', { method: 'copy', placement: 'jump' })
+          void copyText(PROFILE.email, 'Email copied')
+        },
       },
-      ...LINKS.filter((l) => l.label === 'GitHub' || l.label === 'LinkedIn').map((l) => ({
-        id: `l-${l.label}`,
-        group: 'Elsewhere',
-        label: l.label,
-        hint: l.handle,
-        run: external(l.href),
-      })),
       {
         id: 'theme',
         group: 'Actions',
@@ -123,6 +93,13 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
         keywords: 'dark light mode appearance',
         run: toggleTheme,
       },
+      ...LINKS.filter((l) => l.label === 'GitHub' || l.label === 'LinkedIn').map((l) => ({
+        id: `l-${l.label}`,
+        group: 'Links',
+        label: l.label,
+        hint: l.handle,
+        run: external(l.href),
+      })),
     ]
   }, [route])
 
@@ -137,6 +114,7 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
+    track('jump_open')
     document.documentElement.classList.add('lock')
     inputRef.current?.focus()
     return () => {
@@ -149,35 +127,12 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
     if (activeId) document.getElementById(`pal-${activeId}`)?.scrollIntoView({ block: 'nearest' })
   }, [activeId])
 
-  // Spring in on open, a quick scale and fade out on close.
-  useLayoutEffect(() => {
-    const overlay = overlayRef.current
-    const panel = panelRef.current
-    if (!overlay || !panel) return
-    if (prefersReducedMotion()) {
-      if (!open) finish()
-      return
-    }
-    if (open) {
-      const a = [
-        animate(overlay, { opacity: [0, 1] }, { duration: 0.18, ease: 'easeOut' }),
-        animate(panel, { opacity: [0, 1], scale: [0.95, 1], y: [-14, 0] }, { ...IN, opacity: { duration: 0.14 } }),
-      ]
-      return () => a.forEach((x) => x.stop())
-    }
-    const a = [
-      animate(overlay, { opacity: 0 }, { duration: 0.14, ease: 'easeIn' }),
-      animate(panel, { opacity: 0, scale: 0.97, y: -8 }, { duration: 0.14, ease: [0.4, 0, 1, 1] }),
-    ]
-    a[0].finished.then(finish, () => {})
-    return () => a.forEach((x) => x.stop())
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
-
   function choose(item: Item | undefined) {
     if (!item) return
-    runAfter.current = item.run
     onClose()
+    track('jump_select', { item: item.id })
+    // Let the dialog close and focus return to where it was, then act.
+    window.setTimeout(item.run, 0)
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -202,9 +157,8 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
 
   let lastGroup = ''
   return (
-    <div ref={overlayRef} className="pal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="pal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
-        ref={panelRef}
         className="pal"
         role="dialog"
         aria-modal="true"
@@ -220,7 +174,7 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
           aria-controls="pal-list"
           aria-activedescendant={activeId ? `pal-${activeId}` : undefined}
           aria-label="Search"
-          placeholder="Search sections, case studies, notes, links"
+          placeholder="Search pages and links"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -236,7 +190,7 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
             lastGroup = it.group
             return (
               <li key={it.id} role="presentation">
-                {header ? <p className="pal-group mono">{it.group}</p> : null}
+                {header ? <p className="pal-group">{it.group}</p> : null}
                 <div
                   id={`pal-${it.id}`}
                   role="option"
@@ -246,17 +200,16 @@ function PaletteDialog({ route, open, onClose, onExited }: { route: string; open
                   onClick={() => choose(it)}
                 >
                   <span>{it.label}</span>
-                  {it.hint ? <span className="pal-hint mono">{it.hint}</span> : null}
+                  {it.hint ? <span className="pal-hint">{it.hint}</span> : null}
                 </div>
               </li>
             )
           })}
         </ul>
-        <p className="pal-foot mono" aria-hidden="true">
+        <p className="pal-foot" aria-hidden="true">
           <span>↑↓ move</span>
           <span>↵ open</span>
           <span>esc close</span>
-          <span>/ ask</span>
         </p>
       </div>
     </div>

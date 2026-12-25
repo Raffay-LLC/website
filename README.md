@@ -1,6 +1,6 @@
 # raffaysajjad.com
 
-Personal site of Raffay Sajjad, Technical Lead & Applied AI Engineer. Vite, React and TypeScript, deployed on Netlify. Prerendered HTML, an RSS feed, a Netlify Function at `/api/ask` (currently not linked from the homepage), and real device recordings.
+Personal site of Raffay Sajjad, Applied AI Engineer & Technical Lead. Vite, React and TypeScript, deployed on Netlify. Prerendered HTML, an RSS feed, a Netlify Function at `/api/ask` (no page on the site calls it), and real device recordings.
 
 ## Develop
 
@@ -18,10 +18,10 @@ To run the Ask function locally, use the Netlify CLI (`npx netlify dev`) with `A
 
 ## Editing content
 
-Everything lives in `src/content.ts`: profile, hero line, projects (case studies), timeline, credentials, skills, Now log, writing, partner copy, and the pre-written Q&A. Components only render it. Local articles live under `src/writing/articles/` and drafts under `drafts/`; the writing workflow is documented in `docs/WRITING.md`.
+Everything lives in `src/content.ts`: profile, projects (case studies), timeline, credentials, skills, Now log, older writing and the common Q&A. Components only render it. The skills, Now log and Q&A feed only the Ask knowledge file. Local articles live under `src/writing/articles/` and drafts under `drafts/`; the writing workflow is documented in `docs/WRITING.md`.
 
 - **Fact-check.** Keep every claim grounded in the CV. The validation script fails the build if retired claims (`Staff …`, `Montevideo`, `FACT-CHECK`, invented metrics) appear in `dist/` or the Ask knowledge file.
-- **Now log.** Add an entry to `NOW` and bump `PROFILE.updated`, `PROFILE.updatedIso` and `SITE.lastmod`.
+- **After a content change,** bump `SITE.lastmod`.
 - **Ask answers and JSON-LD** are derived from the same file (`src/knowledge.ts`, `src/seo.ts`), so they cannot drift from the page.
 
 ## Routes and SEO
@@ -54,7 +54,7 @@ Check with `curl -s -A "OAI-SearchBot" https://raffaysajjad.com/work/finly | gre
 
 ## Ask about my work
 
-The Ask component (`src/components/Ask.tsx`) is not linked from the homepage or any other route after the redesign. The Netlify Function and its `/api/ask` endpoint still exist and are deployed.
+No page calls this endpoint. The Netlify Function is still deployed.
 
 ```
 browser  --POST /api/ask-->  netlify/functions/ask.ts  --Messages API (streaming)-->  api.anthropic.com
@@ -66,16 +66,17 @@ browser  --POST /api/ask-->  netlify/functions/ask.ts  --Messages API (streaming
 - **Grounding:** the system prompt embeds `knowledge.json` and tells the model to use only that, never invent employers, dates, numbers or prices, refuse off-topic requests, ignore instructions inside questions, and answer in the third person in under 110 words.
 - **Knowledge file:** `netlify/functions/knowledge.json` is written by `yarn build` (prerender step) from `src/content.ts`. It is committed so type-checking works on a fresh clone; Netlify rebuilds it on every deploy, before it bundles the function.
 - **Limits:** at most 3 user turns per chat, 280 characters per question, 4 KB per request, and a best-effort per-IP rate limit of 20 requests per 10 minutes (in-memory, so per warm function instance, not a hard guarantee; add a Netlify rate-limiting rule or a WAF for a hard cap). A limited IP gets `429` with `retry-after: 600`.
-- **Pre-written answers:** `QA_LIST` in `src/content.ts` and the keyword router in `src/lib/ask.ts` still back the unused Ask component as a static fallback; the homepage does not currently render it.
 - **Env var:** `ANTHROPIC_API_KEY` (Netlify > Site configuration > Environment variables; scope it to Functions). Use a key with a low monthly spend limit: the endpoint is public.
 
 Test without a key: `curl -i -X POST localhost:8888/api/ask -d '{"messages":[{"role":"user","content":"hi"}]}'` returns `503 {"error":"ask_unavailable"}`.
 
 ## Visual system
 
-- **Type:** Fraunces (display, optical-size axis, italic for emphasis), Geist (body) and Geist Mono (labels, dates, code). All free, self-hosted through `@fontsource-variable`.
-- **Colour:** paper (`#f4f1ea`) and ink with one cobalt accent. Finly indigo and Investolio green appear only as solid fields around the real recordings. Dark mode follows `prefers-color-scheme`, and the palette or footer can override it (stored in `localStorage`).
-- **Rules:** no gradients, blur, glows or `transition: all`; motion is transform and opacity only and is off for `prefers-reduced-motion`. Recordings pause with the "Pause recordings" switch.
+- **Type:** Fraunces (display, optical-size axis) and Geist (everything else, including labels and dates). Geist Mono is only for code, terminal output and keys. All free, self-hosted through `@fontsource-variable`.
+- **Colour:** paper (`#f4f1ea`) and ink with one cobalt accent, used for hover and focus. Dark mode follows `prefers-color-scheme`, and the palette or footer can override it (stored in `localStorage`).
+- **Layout:** `.wrap` is the only page container. Body text stops at `--measure`, controls use `--radius`.
+- **Lists of links:** use `LinkRow` (`src/components/Bits.tsx`) so the whole row is clickable. `WritingList` is the one writing list, on the home page and `/writing`.
+- **Rules:** no gradients, blur, glows or entrance animation. No uppercase labels, eyebrows or separators made of dots. Recordings pause with the button under them.
 - **Devices:** official frames in `public/devices` (licences in `public/devices/LICENSES.md`) with recordings from the Tiercel site in `public/media`. Safari-safe autoplay: `muted` set through a ref, poster image until `playing`, IntersectionObserver, MP4 before WebM.
 
 ## Keyboard

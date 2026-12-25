@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { KIND_LABEL, formatDate } from '../writing'
+import { Arrow } from '../components/Bits'
+import { formatDate } from '../writing'
 import { Diagram } from '../writing/diagrams'
 import { renderInline } from '../writing/inline'
 import type { Article as ArticleData, Block } from '../writing/types'
@@ -105,12 +106,7 @@ function renderBlock(block: Block, index: number): ReactNode {
       return (
         <figure key={index} className="wr-figure wr-term">
           <div className="wr-term-bar" aria-hidden="true">
-            <span className="wr-term-dots">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>{block.title}</span>
+            {block.title}
           </div>
           <div className="wr-scroll" role="region" aria-label={`Terminal: ${block.title}`} tabIndex={0}>
             <pre>
@@ -146,30 +142,29 @@ export default function Article({ article }: { article: ArticleData }) {
 
   return (
     <main id="main" className="wr-page">
-      <div className="wrap">
-        <p className="wr-back">
-          <a href="/writing">← All writing</a>
+      <div className="wrap wr-layout">
+        <p className="back-link">
+          <a className="arrow-link" href="/writing">
+            <Arrow dir="left" /> All writing
+          </a>
         </p>
         <article className="wr-article">
           <header className="wr-head">
-            <p className="wr-meta mono">
-              {KIND_LABEL[article.kind]} ·{' '}
+            <h1 className="wr-title">{article.title}</h1>
+            <p className="wr-meta">
               <time dateTime={article.published}>{formatDate(article.published)}</time>
               {article.updated ? (
                 <>
-                  {' '}
-                  · Updated <time dateTime={article.updated}>{formatDate(article.updated)}</time>
+                  , updated <time dateTime={article.updated}>{formatDate(article.updated)}</time>
                 </>
               ) : null}
             </p>
-            <h1 className="wr-title">{article.title}</h1>
-            <p className="wr-byline">By {article.author}</p>
             <p className="wr-lede">{article.summary}</p>
           </header>
 
           {article.toc && h2s.length > 0 ? (
             <nav className="wr-toc" aria-label="Contents">
-              <p className="wr-toc-label mono">Contents</p>
+              <p className="wr-toc-label">Contents</p>
               <ol>
                 {h2s.map((heading) => (
                   <li key={heading.id}>

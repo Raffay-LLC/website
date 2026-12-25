@@ -16,7 +16,6 @@ export const template: Article = {
   author: 'Raffay Sajjad',
   kind: 'technical-note',
   status: 'draft',
-  featured: true,
   toc: true,
   references: [
     {

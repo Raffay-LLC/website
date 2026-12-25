@@ -2,11 +2,11 @@
   "generatedFrom": "src/content.ts",
   "person": {
     "name": "Raffay Sajjad",
-    "title": "Technical Lead & Applied AI Engineer",
-    "summary": "I'm a tech lead at Trafilea, a company that runs direct-to-consumer brands like Shapermint and Truekind. I look after the Business Support engineering group and a growing share of the company's AI tooling. Outside work I build Finly and Investolio under my own company, Tiercel.",
-    "affiliations": "Technical Lead at Trafilea · Founder of Tiercel · Lahore, Pakistan",
+    "title": "Applied AI Engineer & Technical Lead",
+    "summary": "I lead AI initiatives at Trafilea, a company that runs direct-to-consumer brands like Shapermint and Truekind. I take agents and AI tools from pilot to everyday use, and I lead and mentor the Business Support engineering group. Outside work I build Finly and Investolio under my own company, Tiercel.",
+    "affiliations": "Applied AI Engineer & Technical Lead at Trafilea · Founder of Tiercel · Lahore, Pakistan",
     "focus": [
-      "How to tell whether an agent did the right thing, not just something plausible.",
+      "How to check whether an agent did the right thing or only produced something that looks plausible.",
       "What happens when an agent retries, half-finishes a job or works from stale data.",
       "Which model is worth paying for on which task, and where a person still has to check."
     ],
@@ -42,36 +42,36 @@
       "role": "Founder, Tiercel",
       "status": "Live on iOS and Android",
       "caseStatus": "Live on iOS and Android",
-      "problemStatement": "Most people give up on expense tracking because typing in every purchase is tedious, and plenty of them won't hand a bank login to an app. Finly tries to make entry take a few seconds: say it, photograph the receipt or import a statement, check the draft, save.",
+      "problemStatement": "Most people give up on expense tracking because typing in every purchase is tedious, and plenty of them won't give a bank login to an app. Finly tries to make entry take a few seconds, so you say it, photograph the receipt or import a statement, then check the draft and save.",
       "platforms": "iPhone, Android",
       "link": "https://heyfinly.com",
       "page": "https://raffaysajjad.com/work/finly",
-      "tagline": "An expense tracker for iPhone and Android. Type, speak or photograph a purchase.",
+      "tagline": "An expense tracker for iPhone and Android where you can type, speak or photograph a purchase.",
       "problem": [
-        "Most people give up on expense tracking because typing in every purchase is tedious, and plenty of them won't hand a bank login to an app. Finly tries to make entry take a few seconds: say it, photograph the receipt or import a statement, check the draft, save."
+        "Most people give up on expense tracking because typing in every purchase is tedious, and plenty of them won't give a bank login to an app. Finly tries to make entry take a few seconds, so you say it, photograph the receipt or import a statement, then check the draft and save."
       ],
       "contribution": [
-        "Designed and built the app and its backend: React Native with Expo, a Node and Postgres API, and statement imports that run as background jobs on Redis and BullMQ.",
-        "Ship app updates through a self-hosted over-the-air update server on Railway.",
-        "Built the chat assistant, voice entry and receipt scanning, and the guardrails around them described below."
+        "I designed and built the app and its backend. Statement imports run in the background, so a large PDF never blocks the app.",
+        "I run my own update server, so fixes reach users without waiting for a store review.",
+        "I built the chat assistant, voice entry and receipt scanning, along with the guardrails around them described below."
       ],
       "built": [
-        "Voice entry, receipt scanning and PDF or CSV statement import, each turning raw input into draft transactions.",
-        "Receipt scanning is one vision-model call that returns a JSON array of drafts, matched to the user’s own categories. Nothing saves until the user confirms.",
-        "A tool-calling assistant that confirms before it writes. The model proposes; the server holds the action behind a short-lived token until the user taps confirm.",
-        "A React Native and Expo app for iPhone and Android, talking to a Node and Express API on Postgres with Prisma.",
+        "Voice entry, receipt scanning and PDF or CSV statement import each turn raw input into draft transactions.",
+        "Receipt scanning is one vision-model call that returns a JSON array of drafts, matched to the user’s own categories. Nothing is saved until the user confirms.",
+        "A tool-calling assistant confirms before it writes. The model proposes, and the server holds the action behind a short-lived token until the user taps confirm.",
+        "The app is built with React Native and Expo for iPhone and Android, and talks to a Node and Express API on Postgres with Prisma.",
         "Statement imports run as background jobs on Redis and BullMQ, so a big PDF never blocks the app.",
-        "OpenAI and Anthropic models behind the API, with Whisper for voice.",
-        "A self-hosted over-the-air update server on Railway, so fixes reach users without a store review."
+        "The API calls OpenAI and Anthropic models, with Whisper for voice.",
+        "A self-hosted over-the-air update server on Railway lets fixes reach users without a store review."
       ],
       "decisions": [
         {
-          "title": "The model proposes, the server writes",
+          "title": "The model proposes and the server writes",
           "body": "The assistant can add expenses or set budgets, but its write tools never touch the database. The server stores each intended change under a random token that expires in five minutes, and shows a preview built from its own data. Only the confirm tap runs it, and only once. In production a model once produced a confirmation card with a made-up token and no tool call at all, so the server now throws away any card it didn't create itself."
         },
         {
           "title": "Put today's date in the prompt",
-          "body": "Receipts often print a partial date, or none the model can read. Left alone, the model fills the gap from its training data and files this week's receipt in 2023. The server now works out today's date in code and tells the model to use the current year when one is missing."
+          "body": "Receipts often print a partial date, or none the model can read, and left alone the model fills the gap from its training data and files this week's receipt in 2023. The server now works out today's date in code and tells the model to use the current year when one is missing."
         },
         {
           "title": "Use the categories people already have",
@@ -79,7 +79,7 @@
         }
       ],
       "limits": [
-        "The receipt scanner assumes the receipt is in the account's currency. A receipt in another currency isn't detected.",
+        "The receipt scanner assumes the receipt is in the account's currency, so a receipt in another currency isn't detected.",
         "I count scanner successes and failures, but there's no accuracy figure yet. An evaluation set is the next piece of work.",
         "If an exchange-rate lookup fails during a confirmed action, the code falls back to a 1:1 rate. It should block instead."
       ],
@@ -109,8 +109,7 @@
         "OpenAI",
         "Anthropic",
         "Railway"
-      ],
-      "outcomes": []
+      ]
     },
     {
       "name": "Investolio",
@@ -123,39 +122,39 @@
       "platforms": "Not published",
       "link": "https://tiercel.io/products/investolio",
       "page": "https://raffaysajjad.com/work/investolio",
-      "tagline": "A portfolio and dividend tracker, in beta.",
+      "tagline": "A portfolio and dividend tracker.",
       "problem": [
         "Dividend investors want to know what they'll be paid and when. Answering that takes prices, dividend history and exchange rates, and market-data APIs charge for all three."
       ],
       "contribution": [
-        "Built the app and a small market-data service that collects prices, dividends and exchange rates from free sources, stores them in Postgres and serves them to the app.",
-        "Wrote the dividend rating: a score from 0 to 100, computed from fundamentals and mapped to a grade from A to F."
+        "I built the app and a small market-data service that collects prices, dividends and exchange rates from free sources, stores them in Postgres and serves them to the app.",
+        "I wrote the dividend rating, a score from 0 to 100 computed from fundamentals and mapped to a grade from A to F."
       ],
       "built": [
-        "An Interactive Brokers sync, so a portfolio arrives without retyping a position.",
-        "Offline-first: the app reads from an on-device cache, opens with no connection and syncs in the background.",
-        "A market-data service of its own, with no API keys: prices, dividends and FX from free public sources, each with an ordered fallback, stored in Postgres.",
+        "An Interactive Brokers sync brings in a portfolio without retyping each position.",
+        "The app is offline-first, reading from an on-device cache so it opens with no connection and syncs in the background.",
+        "A market-data service of its own runs with no API keys and pulls prices, dividends and FX from free public sources, each with an ordered fallback, stored in Postgres.",
         "Dividends are merged from two sources, with a tolerance so a one-day ex-date disagreement is not counted twice.",
-        "A dividend calendar, income forecasts and a per-holding dividend rating.",
-        "One Expo and React Native codebase."
+        "The app has a dividend calendar, income forecasts and a per-holding dividend rating.",
+        "The app uses one Expo and React Native codebase."
       ],
       "decisions": [
         {
           "title": "A fallback behind every source",
-          "body": "Only the European Central Bank's exchange rates are official; every other source can change or block us without notice. So each kind of data has an ordered list of sources (daily history tries CNBC, then a yfinance sidecar, then Yahoo, then Nasdaq), and every request goes through one client with timeouts, a minimum gap per host and a ten-minute cool-down after a 429."
+          "body": "Only the European Central Bank's exchange rates are official, and every other source can change or block us without notice. Each kind of data has an ordered list of sources, so when one fails the next takes over. Requests are spaced out, and a source that starts refusing them is left alone for a while."
         },
         {
           "title": "Work out stock splits from the prices",
           "body": "The free sources don't publish a clean list of splits. CNBC does publish a split-adjusted series and an unadjusted one, and the ratio between them steps by exactly the split ratio on the day a split happens. The service looks for that step and snaps it to the nearest common ratio."
         },
         {
-          "title": "Alert on stale data, not on failures",
-          "body": "When every job has a fallback, individual failures are routine. Freshness is what matters: quotes older than two hours during market hours, or prices and exchange rates older than four days, raise the alarm."
+          "title": "Alert when data goes stale",
+          "body": "When every job has a fallback, individual failures are routine, and the thing to watch is freshness. Quotes older than two hours during market hours, or prices and exchange rates older than four days, raise the alarm."
         }
       ],
       "limits": [
-        "Free sources are fragile. Any of them can break or disappear without notice.",
-        "The rating weights (safety 35, growth 25, stability 20, profitability 15, valuation 5) are my judgement, not an industry standard."
+        "Free sources are fragile and any of them can break or disappear without notice.",
+        "The weights behind the dividend rating are my own judgement."
       ],
       "evidence": [
         {
@@ -173,52 +172,35 @@
         "TypeScript",
         "Node",
         "Postgres"
-      ],
-      "outcomes": []
+      ]
     },
     {
       "name": "Reelife",
       "kind": "product",
-      "period": "Jun 2023–now",
+      "period": "Jun 2023–Mar 2026",
       "role": "Developer",
-      "status": "Shopify app",
-      "caseStatus": "Shopify app",
-      "problemStatement": "Reelife is a Shopify app built with a Remix frontend and the Shopify Billing API.",
+      "status": "Retired",
+      "caseStatus": "Retired",
+      "problemStatement": "Small businesses and creators put their effort into Instagram, but none of that video reaches the people browsing their website. Reelife connected the two, so they could build custom reels and show them on their own site.",
       "platforms": "Shopify",
-      "link": "https://apps.shopify.com/reelife",
       "page": "https://raffaysajjad.com/work/reelife",
-      "tagline": "A Shopify app built with Remix and the Shopify Billing API.",
+      "tagline": "A Shopify app that put a store's Instagram reels on its own website.",
       "problem": [
-        "Reelife is a Shopify app built with a Remix frontend and the Shopify Billing API."
+        "Small businesses and creators put their effort into Instagram, but none of that video reaches the people browsing their website. Reelife connected the two, so they could build custom reels and show them on their own site."
+      ],
+      "impact": [
+        "Ten businesses used Reelife on their stores before it was retired."
       ],
       "contribution": [
-        "Built a Shopify app with a Remix frontend and the Shopify Billing API",
-        "Built Nest.js microservices behind it, packaged with Docker and run on Kubernetes on AWS"
+        "I built the Remix frontend and handled subscriptions through the Shopify Billing API.",
+        "I built the Nest.js microservices behind it, packaged with Docker and run on Kubernetes on AWS.",
+        "I built the dashboard where merchants tracked sales and customer engagement."
       ],
       "built": [
-        "A Remix frontend.",
-        "Nest.js microservices behind it, packaged with Docker and run on Kubernetes.",
-        "Hosted on AWS.",
-        "Subscriptions through the Shopify Billing API."
-      ],
-      "decisions": [
-        {
-          "title": "Remix frontend with Shopify Billing",
-          "body": "The app uses a Remix frontend and handles subscriptions through the Shopify Billing API."
-        },
-        {
-          "title": "Microservices on Kubernetes",
-          "body": "Nest.js microservices are packaged with Docker and run on Kubernetes on AWS. Splitting services adds operational overhead in exchange for keeping each service separate."
-        }
-      ],
-      "limits": [
-        "This page covers the engineering only; product details are not published here."
-      ],
-      "evidence": [
-        {
-          "label": "apps.shopify.com/reelife",
-          "href": "https://apps.shopify.com/reelife"
-        }
+        "The frontend uses Remix.",
+        "Nest.js microservices behind it are packaged with Docker and deployed on Kubernetes.",
+        "The app was hosted on AWS.",
+        "Subscriptions went through the Shopify Billing API."
       ],
       "stack": [
         "Remix",
@@ -227,81 +209,153 @@
         "Docker",
         "Kubernetes",
         "Shopify Billing API"
-      ],
-      "outcomes": []
+      ]
     },
     {
       "name": "Trafilea",
       "kind": "employer",
-      "period": "July 2022 – present",
-      "role": "Technical Lead, Business Support",
-      "status": "Employer work · Technical Lead since 2025",
-      "caseStatus": "Employer work · Technical Lead since 2025",
-      "problemStatement": "Trafilea runs several direct-to-consumer brands on shared commerce systems. Business Support is the group that keeps a lot of that moving: storefront changes, moves between platforms, internal planning tools, and more and more AI tooling. Changes go out every week, and when something breaks it shows up in revenue the same day.",
+      "period": "Jul 2022–now",
+      "role": "Applied AI Engineer & Technical Lead, Business Support",
+      "status": "Applied AI Engineer & Technical Lead",
+      "problemStatement": "Trafilea runs several direct-to-consumer brands on shared commerce systems. Business Support is the group that keeps much of that moving, handling storefront changes, moves between platforms, internal planning tools and a growing amount of AI tooling. Changes go out every week, and when something breaks it shows up in revenue the same day.",
       "platforms": "Web, remote from Lahore, Pakistan",
       "link": "https://trafilea.com",
       "page": "https://raffaysajjad.com/work/trafilea",
-      "tagline": "Tech lead for the Business Support engineering group.",
+      "tagline": "A company that runs direct-to-consumer brands like Shapermint and Truekind.",
       "problem": [
-        "Trafilea runs several direct-to-consumer brands on shared commerce systems. Business Support is the group that keeps a lot of that moving: storefront changes, moves between platforms, internal planning tools, and more and more AI tooling. Changes go out every week, and when something breaks it shows up in revenue the same day."
+        "Trafilea runs several direct-to-consumer brands on shared commerce systems. Business Support is the group that keeps much of that moving, handling storefront changes, moves between platforms, internal planning tools and a growing amount of AI tooling. Changes go out every week, and when something breaks it shows up in revenue the same day."
+      ],
+      "impact": [
+        "Cut the company's AI coding costs to a fraction of what they were by moving engineers to a cheaper mix of models.",
+        "Cut the time to turn a conversion idea into an approved test plan by 38%, with agents running in production.",
+        "Gave designers and marketers a way to ship landing pages without waiting for an engineer. The workflow produced 61 pages and variants in its first three months."
       ],
       "contribution": [
-        "Run the group day to day: code review and merges, releases, cloud access, and chasing blockers with other teams.",
-        "Organise on-call for the busy periods, such as the Black Friday weekend rota, and take a shift myself.",
-        "Storefront work across the brands: how prices appear on product pages and in the side cart, A/B test winners going live, and a structured-data release (product, review, breadcrumb and FAQ markup, server-rendered static pages, llms.txt).",
-        "Store migrations onto a new commerce platform, including CMS-driven banners and transition assets.",
-        "Took over the demand-planning and shortage-planning tool in a handover. I maintain it and I'm reviewing how it should scale.",
-        "Work on an internal multi-agent workspace where a planner agent hands tasks to specialist agents that call business tools through MCP, plus an agent that triages A/B test feedback to shorten the time to approval.",
-        "Before the lead role I worked on React and Next.js storefront performance and moved applications onto AWS EC2 with Docker.",
-        "Set up a separate repository where designers and stakeholders build landing pages with AI tools, published on the storefront without touching the main codebase. The first winning funnel built this way went live in 2026.",
-        "Lead incident fixes on the storefront, for example a promotion bug where conflicting tags meant main funnels stopped receiving a gift pack.",
-        "Ran the pilot that moved the team's AI coding tools onto a model router, starting with open-weight models such as DeepSeek and GLM alongside the usual commercial ones."
+        "I run the Business Support group: code review, releases, cloud access, and clearing blockers with other teams.",
+        "I lead storefront work across the brands, from pricing and cart changes to putting A/B test winners live. That includes structured data and llms.txt, so search engines and AI crawlers can read the stores, and accessibility compliance across the brands.",
+        "I work on our internal multi-agent workspace, where a planner agent hands tasks to specialists that use business tools through MCP, and on an agent that triages A/B test feedback to shorten the time to approval.",
+        "I lead incident response on the storefront and organise on-call for peak periods. Black Friday weekend 2026 had round-the-clock cover, and I took a shift myself.",
+        "I handle store migrations onto a new commerce platform.",
+        "I own the demand-planning and shortage-planning tool, which my team is now extending.",
+        "I joined in 2022 as a Senior Software Engineer, working on React and Next.js storefront performance and moving applications onto AWS. I was promoted to Technical Lead in February 2025."
       ],
-      "built": [
-        "Run the group day to day: code review and merges, releases, cloud access, and chasing blockers with other teams.",
-        "Organise on-call for the busy periods, such as the Black Friday weekend rota, and take a shift myself.",
-        "Storefront work across the brands: how prices appear on product pages and in the side cart, A/B test winners going live, and a structured-data release (product, review, breadcrumb and FAQ markup, server-rendered static pages, llms.txt).",
-        "Store migrations onto a new commerce platform, including CMS-driven banners and transition assets.",
-        "Took over the demand-planning and shortage-planning tool in a handover. I maintain it and I'm reviewing how it should scale.",
-        "Work on an internal multi-agent workspace where a planner agent hands tasks to specialist agents that call business tools through MCP, plus an agent that triages A/B test feedback to shorten the time to approval.",
-        "Before the lead role I worked on React and Next.js storefront performance and moved applications onto AWS EC2 with Docker."
-      ],
-      "decisions": [
+      "projects": [
         {
-          "title": "One routing layer for AI models",
-          "body": "The team's coding tools (Cursor, Claude Code, Codex) and our own services reach models through OpenRouter rather than separate vendor contracts. We choose the model and which providers may run it, new models can be enabled on request, and spend sits in one place. It also gets us out of a single-vendor enterprise contract."
+          "title": "Cutting the cost of AI coding",
+          "body": "Our engineers used frontier models for everything, including routine code. I compared the alternatives against our real usage, from running models on our own machines to hosted open-weight ones. Most of what we sent was already cached, so the price that mattered was the one for cached tokens, which is easy to miss when comparing models.\n\nI ran a pilot with the other tech leads, using US providers that keep no data and a spending limit for the whole organisation. The company then adopted it. Everyday work now goes to open-weight models such as DeepSeek, and the expensive models are kept for the problems that need them. We can change model or vendor without changing tools, and I coach engineers on which model suits which task."
         },
         {
-          "title": "Agents should say what failed",
-          "body": "When an agent can't finish a step, a vague answer is worse than an error. We now ask agents to report exactly which call failed and what they tried. While doing this I found a tool integration that broke the planner whenever it failed, and fixed it so one bad tool no longer takes the whole run down."
+          "title": "An orchestrator for cheaper coding agents",
+          "body": "Most of a coding task doesn't need the most expensive model. For my own work I built an orchestrator where a strong model acts as the architect. It plans the change, briefs cheaper agents that write the code in parallel, and reviews what comes back.\n\nCheaper models are often confident when they're wrong, so nothing is merged on an agent's word. The architect reads every change and reruns the build and tests. After two failed corrections it rewrites the task or takes it over."
         },
         {
-          "title": "Find the traffic before scaling the database",
-          "body": "A reviews endpoint was slowing Postgres for seconds at a time. Our storefront only ever asks for five reviews a page; the slow requests asked for a hundred, hundreds of pages deep. They were scrapers, not customers, which made it a rate-limiting problem at the edge rather than a database one."
+          "title": "Agents that plan conversion tests",
+          "body": "A set of agents takes a conversion idea from first feedback to a test spec a developer can build. I built and shipped the production version. A person approves every step, and if someone revises an earlier step, the work built on it is marked out of date. I also built the agent that opens the live product page and cart in a real browser, so a plan starts from what shoppers see.\n\nWhen we reran two earlier ideas in December 2026, the process took about 40 minutes instead of 65, with no agent errors."
+        },
+        {
+          "title": "Leading engineers, and helping non-engineers ship",
+          "body": "I lead and mentor engineers through the move to AI-assisted work, with one-to-ones, hands-on setup and code review. My rule is that nobody submits code they can't explain. When engineers are ready, I hand them whole projects to own. I also designed their growth plans and run their performance reviews, and engineers I've mentored have moved into senior roles.\n\nDesigners and marketers used to wait for an engineer to build a landing page. I set up a separate repository where they build pages with AI tools and publish them without touching the main codebase. It has already produced a winning funnel.\n\nI also run the AI tool our marketing team uses to make and translate video ads. A marketing colleague who isn't an engineer adds features to it with a coding agent, within rules I wrote: the agent explains every conflict in plain language and stops before anything risky. I review and release the work."
+        },
+        {
+          "title": "A platform for creators",
+          "body": "I own the platform the company uses to work with creators: iOS and Android apps, an API and an admin site. Creators see a leaderboard and trending videos they can learn from. The company gets its own reports, and can trace an ad back to the creator who made it.\n\nI built the first version and took it to production, then brought in two engineers who now build it with me."
         }
       ],
-      "limits": [
-        "Internal systems, data and results stay private. What's here is the kind of work and the decisions, described in general terms."
+      "otherWork": [
+        {
+          "title": "Testing AI coding tools before adopting them",
+          "body": "Six add-ons promised to make coding agents better. For the ones that change how an agent writes code, I replayed real bugs from our own repositories with and without the tool, and scored the result with the test from the original fix. None helped consistently, and one did worse at three times the cost. I recommended improving the instructions in our own repositories instead."
+        },
+        {
+          "title": "Why long agent sessions cost so much",
+          "body": "Each new message was being added to the system prompt, so the provider's prompt cache was never reused and we paid full price every time. Keeping the system prompt fixed and adding messages to the conversation lets the cache be reused."
+        },
+        {
+          "title": "When one broken tool stops every agent",
+          "body": "A planner agent hands work to specialists, and one dead tool connection took down every request. I fixed it so one bad tool no longer takes the whole run down. Agents now report exactly which call failed, because a vague answer is worse than an error."
+        },
+        {
+          "title": "A slow database that didn't need scaling",
+          "body": "A reviews endpoint was slowing Postgres for seconds at a time. Before adding capacity I looked at who was asking, and it was scrapers. The fix belonged at the edge, as rate limiting."
+        },
+        {
+          "title": "Planning numbers people can trust",
+          "body": "Planners filter products by a marketing label, and I found that many products carried conflicting ones because a data job kept overwriting them. Planners can now correct the labels themselves. The forecast also no longer predicts sales for colours that haven't launched."
+        }
       ],
-      "evidence": [],
+      "built": [
+        "I run the Business Support group: code review, releases, cloud access, and clearing blockers with other teams.",
+        "I lead storefront work across the brands, from pricing and cart changes to putting A/B test winners live. That includes structured data and llms.txt, so search engines and AI crawlers can read the stores, and accessibility compliance across the brands.",
+        "I work on our internal multi-agent workspace, where a planner agent hands tasks to specialists that use business tools through MCP, and on an agent that triages A/B test feedback to shorten the time to approval.",
+        "I lead incident response on the storefront and organise on-call for peak periods. Black Friday weekend 2026 had round-the-clock cover, and I took a shift myself.",
+        "I handle store migrations onto a new commerce platform.",
+        "I own the demand-planning and shortage-planning tool, which my team is now extending.",
+        "I joined in 2022 as a Senior Software Engineer, working on React and Next.js storefront performance and moving applications onto AWS. I was promoted to Technical Lead in February 2025."
+      ],
+      "evidence": [
+        {
+          "label": "One stale line in the planner config took down every request",
+          "href": "/writing/a-rollout-step-nobody-ran"
+        },
+        {
+          "label": "Making an agent look at a web page",
+          "href": "/writing/making-an-agent-look-at-a-web-page"
+        },
+        {
+          "label": "What a shopping agent needs from your store",
+          "href": "/writing/what-a-shopping-agent-needs-from-your-store"
+        }
+      ],
+      "stack": [
+        "Multi-agent orchestration",
+        "MCP",
+        "Browser agents",
+        "Agent evaluation",
+        "Prompt caching",
+        "Open-weight models",
+        "TypeScript",
+        "React",
+        "Next.js",
+        "React Native",
+        "GraphQL",
+        "REST",
+        "Postgres",
+        "AWS EC2",
+        "Docker"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "organization": "Trafilea",
+      "role": "Applied AI Engineer & Technical Lead, Business Support",
+      "place": "Remote from Lahore, Pakistan",
+      "period": "Jul 2022–now",
+      "steps": [
+        {
+          "role": "Technical Lead",
+          "period": "Feb 2025–now"
+        },
+        {
+          "role": "Senior Software Engineer",
+          "period": "Jul 2022–Feb 2025"
+        }
+      ],
+      "impact": "I joined to work on storefront performance and was promoted to Technical Lead after two and a half years. I now set technical direction, run production for several brands, and look after the engineers' growth, reviews and promotions. I also lead AI initiatives, taking agents and AI tools from pilot to everyday use.",
       "stack": [
         "React",
         "Next.js",
         "GraphQL",
-        "REST",
-        "AWS EC2",
+        "AWS",
         "Docker"
-      ],
-      "outcomes": []
-    }
-  ],
-  "experience": [
+      ]
+    },
     {
       "organization": "Tiercel",
       "role": "Founder",
       "place": "Lahore, Pakistan",
       "period": "2026–now",
-      "impact": "Founder of Tiercel (2026), an independent software company where I build and run my own products, including Finly and Investolio.",
+      "impact": "An independent software company where I build and run my own products, including Finly and Investolio.",
       "stack": [
         "React Native",
         "Expo",
@@ -311,25 +365,11 @@
       ]
     },
     {
-      "organization": "Trafilea",
-      "role": "Technical Lead, Business Support",
-      "place": "Lahore, Pakistan · Remote",
-      "period": "July 2022 – present",
-      "impact": "Joined Trafilea's engineering team in July 2022 and moved into technical leadership in 2025. I lead engineers in the Business Support area, own technical direction and delivery for commerce-facing systems, keep production healthy, and take part in the company's applied AI initiatives.",
-      "stack": [
-        "React",
-        "Next.js",
-        "GraphQL",
-        "AWS",
-        "Docker"
-      ]
-    },
-    {
       "organization": "Reelife",
       "role": "Developer",
-      "place": "Shopify App Store",
-      "period": "Jun 2023–now",
-      "impact": "Built a Shopify app with a Remix frontend and the Shopify Billing API.",
+      "place": "Shopify app",
+      "period": "Jun 2023–Mar 2026",
+      "impact": "Built a Shopify app that put Instagram reels on business websites. Ten businesses used it.",
       "stack": [
         "Remix",
         "Nest.js",
@@ -342,7 +382,7 @@
       "role": "Senior Frontend Engineer",
       "place": "Hong Kong SAR",
       "period": "Apr–Oct 2022",
-      "impact": "Worked on a financial management app: improved UI responsiveness, a class-to-hooks migration and a testing strategy.",
+      "impact": "Worked on a financial management app in React and React Native. I moved an ageing codebase to hooks, fixed a scrolling lag so the app held 60 frames a second, and set up end-to-end tests that caught bugs before release.",
       "stack": [
         "React",
         "React Native"
@@ -350,39 +390,41 @@
     },
     {
       "organization": "Netsol Technologies",
-      "role": "Senior Software Engineer",
+      "role": "Associate Software Engineer",
       "place": "Lahore, Pakistan",
       "period": "Jan 2021–Apr 2022",
-      "impact": "Shipped software, reviewed code and improved interface responsiveness.",
+      "impact": "Worked on finance and leasing software. I built financial dashboards, live updates for leasing workflows, and a form builder that shortened the time to deliver new features. I also worked with client IT teams to agree what to build.",
       "stack": [
         "React",
         "Next.js"
       ]
-    },
-    {
-      "organization": "Power Information Technology Company",
-      "role": "Software Engineer",
-      "place": "Lahore, Pakistan",
-      "period": "Apr 2019–Dec 2020",
-      "impact": "Built B2B apps and wrote functional requirement specifications for more than ten projects.",
-      "stack": []
     }
   ],
   "education": [
     {
       "credential": "MS Computer Science",
-      "institution": "LUMS",
-      "year": "2022",
-      "note": null
+      "institution": "LUMS - Lahore University of Management Sciences",
+      "year": "2020 - 2022"
     },
     {
-      "credential": "Undergraduate degree, FAST-NUCES",
-      "institution": "Bronze Medal · 2020",
-      "year": "2020",
-      "note": null
+      "credential": "BS Computer Engineering",
+      "institution": "FAST-NUCES, Bronze Medal",
+      "year": "2016 - 2020"
     }
   ],
   "skills": [
+    {
+      "area": "AI in production",
+      "items": [
+        "Multi-agent orchestration",
+        "MCP",
+        "Agent evaluation",
+        "Prompt caching",
+        "OpenAI and Anthropic tool calling",
+        "Vision extraction",
+        "Whisper"
+      ]
+    },
     {
       "area": "Product",
       "items": [
@@ -408,14 +450,6 @@
       ]
     },
     {
-      "area": "AI in production",
-      "items": [
-        "OpenAI and Anthropic tool calling",
-        "Vision extraction",
-        "Whisper"
-      ]
-    },
-    {
       "area": "Practice",
       "items": [
         "Cursor",
@@ -429,17 +463,17 @@
     {
       "date": "Oct 2026",
       "doing": "building",
-      "text": "Investolio, a dividend and portfolio tracker now in beta, and my own products at Tiercel."
+      "text": "Investolio is a dividend and portfolio tracker now in beta, and I build my own products at Tiercel."
     },
     {
       "date": "Oct 2026",
       "doing": "shipping",
-      "text": "Finly, my AI expense tracker for iPhone and Android."
+      "text": "Finly is my AI expense tracker for iPhone and Android."
     },
     {
       "date": "Oct 2026",
       "doing": "writing",
-      "text": "Receipt scanning, assistants that confirm before they write, and market data without API keys, on the Tiercel journal."
+      "text": "I write about receipt scanning, assistants that confirm before they write, and market data without API keys on the Tiercel journal."
     }
   ],
   "writing": [
@@ -472,14 +506,14 @@
       "kind": "technical-note"
     },
     {
-      "title": "Decision models vs chat models in a real workflow.",
+      "title": "Decision models vs chat models in a real workflow",
       "date": "2026-09-18",
       "url": "https://tiercel.io/notes/decision-models-vs-chat-models-in-workflows",
       "publisher": "Tiercel",
       "kind": "technical-note"
     },
     {
-      "title": "Local models when data cannot leave.",
+      "title": "Local models when data cannot leave",
       "date": "2026-01-20",
       "url": "https://tiercel.io/notes/local-models-when-data-cannot-leave",
       "publisher": "Tiercel",
@@ -489,8 +523,8 @@
   "articles": [
     {
       "slug": "making-an-agent-look-at-a-web-page",
-      "title": "Fifteen pull requests to make an agent look at a web page",
-      "summary": "Our CRO agents were proposing A/B tests for product pages they had never seen. The fix was the smallest useful job an agent can have: open the page, take a screenshot, report what is there. It took fifteen pull requests in six days, and the model was the one part that never needed fixing.",
+      "title": "Making an agent look at a web page",
+      "summary": "Our CRO agents were proposing A/B tests for product pages they had never seen. We gave one agent the smallest useful job: open the page, take a screenshot, and report what is there. It took six days of fixes, and the model itself never needed one.",
       "published": "2026-12-22",
       "category": "Agent reliability",
       "tags": [
@@ -505,8 +539,8 @@
     },
     {
       "slug": "a-rollout-step-nobody-ran",
-      "title": "The planner was fine. One line of its config took everything down.",
-      "summary": "On 3 December every request on our agent platform failed before the planner read a word of it. The code was correct and so was the change behind it. A rollout step was skipped, one flag turned that into an outage, and the error message hid both. How I found it, the robust-looking fix I refused to write, and what two weeks of crash data said about where agents actually break.",
+      "title": "One stale line in the planner config took down every request",
+      "summary": "On 3 December, every request on our agent platform failed before the planner read it. The code and the change behind it were correct, but a rollout step was skipped and one flag turned the stale MCP entry into an outage. The error message hid both. I found the cause and did not write the fallback that looked safer. Two weeks of crash data showed where agents fail.",
       "published": "2026-12-22",
       "category": "Agent reliability",
       "tags": [
@@ -522,7 +556,7 @@
     {
       "slug": "what-a-shopping-agent-needs-from-your-store",
       "title": "What a shopping agent needs from your store",
-      "summary": "Agent checkout protocols get the headlines, but an agent has to find and understand your products before it can buy one, and that is where most stores fail. A practical guide from both sides: building agents that read store pages, and making a storefront readable to them. With the current guidelines, a robots.txt that does what you think, and a script to test your own product pages.",
+      "summary": "Agent checkout protocols get the headlines. Before an agent can buy from your store it has to find and understand your products, and that is where most stores fail. I have worked on both sides, building agents that read store pages and making a storefront readable to them. This covers the current guidelines, a robots.txt that does what you think, and a script to test your own product pages.",
       "published": "2026-12-22",
       "category": "Agentic commerce",
       "tags": [
@@ -539,11 +573,11 @@
   "commonQuestions": [
     {
       "question": "What has Raffay shipped?",
-      "answer": "Finly: An expense tracker for iPhone and Android. Type, speak or photograph a purchase. Investolio: A portfolio and dividend tracker, in beta. Reelife: A Shopify app built with Remix and the Shopify Billing API. He also leads engineering at Trafilea, and worked at Planto and Netsol."
+      "answer": "Finly: An expense tracker for iPhone and Android. Type, speak or photograph a purchase. Investolio: A portfolio and dividend tracker, in beta. Reelife: A Shopify app that put Instagram reels on business websites, used by ten businesses and now retired. He also leads engineering at Trafilea, and worked at Planto and Netsol."
     },
     {
       "question": "What’s his experience with AI in production?",
-      "answer": "Finly's assistant can add expenses and change budgets, but the model never writes anything itself. The server holds each change behind a five-minute token until you tap confirm. Type, speak or photograph a purchase. He writes about it on the Tiercel journal, including receipt scanning in production and assistants that confirm before they write."
+      "answer": "At Trafilea he leads AI initiatives: the change that cut the company's AI coding costs to a fraction of what they were, agents that turn a conversion idea into an approved test plan in 38% less time, an orchestrator that hands routine coding to cheaper models, and an AI video tool used by marketing. In his own products, Finly's assistant can add expenses and change budgets, but the model never writes anything itself. The server holds each change behind a five-minute token until you tap confirm. Type, speak or photograph a purchase. He writes about it on the Tiercel journal, including receipt scanning in production and assistants that confirm before they write."
     },
     {
       "question": "What is Tiercel?",
@@ -551,15 +585,15 @@
     },
     {
       "question": "What stack does he use?",
-      "answer": "On the front end: React, Next.js, Remix, React Native with Expo, and TypeScript. On the back end: Node, Nest and Express, GraphQL, Postgres with Prisma, and Redis with BullMQ. For infrastructure: AWS, Docker, Kubernetes, CI/CD and Railway. For AI: OpenAI and Anthropic tool calling, vision extraction and Whisper. He also builds with Cursor, Claude Code and Codex."
+      "answer": "On the front end: React, Next.js, Remix, React Native with Expo, and TypeScript. On the back end: Node, Nest and Express, GraphQL, Postgres with Prisma, and Redis with BullMQ. For infrastructure: AWS, Docker, Kubernetes, CI/CD and Railway. For AI: multi-agent orchestration, MCP, browser agents, agent evaluation, prompt caching, open-weight models, OpenAI and Anthropic tool calling, vision extraction and Whisper. He also builds with Cursor, Claude Code and Codex."
     },
     {
       "question": "Where has he worked?",
-      "answer": "Trafilea (July 2022 to present, Lahore, remote): Tech lead for the Business Support engineering group. Planto Ltd. in Hong Kong SAR (April to October 2022) as Senior Frontend Engineer. Netsol Technologies in Lahore (January 2021 to April 2022) as Senior Software Engineer. Power Information Technology Company in Lahore (April 2019 to December 2020) as a Software Engineer. Since 2026 he is also the founder of Tiercel."
+      "answer": "Trafilea (July 2022 to present, Lahore, remote): Applied AI Engineer and Technical Lead, leading the Business Support engineering group. Planto Ltd. in Hong Kong SAR (April to October 2022) as Senior Frontend Engineer. Netsol Technologies in Lahore (January 2021 to April 2022) as Associate Software Engineer. Since 2026 he is also the founder of Tiercel."
     },
     {
       "question": "Where did he study?",
-      "answer": "An MS in Computer Science from LUMS (2022), and an undergraduate degree from FAST-NUCES (2020) with a Bronze Medal."
+      "answer": "An MS in Computer Science from LUMS (2022), and a BS in Computer Engineering from FAST-NUCES (2020) with a Bronze Medal."
     },
     {
       "question": "Where is he based?",
