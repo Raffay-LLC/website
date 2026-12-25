@@ -373,7 +373,7 @@ export const PROJECTS: Project[] = [
     display: 'Trafilea',
     tagline: 'A company that runs direct-to-consumer brands like Shapermint and Truekind.',
     homeSummary:
-      "I lead AI initiatives and the Business Support engineering group. I led the change that cut the company's AI coding costs to a fraction of what they were, put agents into production that turn a conversion idea into an approved test plan in 38% less time, and gave designers and marketers a way to ship their own work. I also lead storefront work, releases and on-call across several brands.",
+      "I lead AI initiatives and the Business Support engineering group. I led the evaluation and rollout of the AI models our engineers code with, which cut costs to a fraction of what they were. I also put agents into production that turn a conversion idea into an approved test plan in 38% less time, and gave designers and marketers a way to ship their own work. Alongside that I lead storefront work, releases and on-call across several brands.",
     kind: 'employer',
     period: 'Jul 2022–now',
     role: 'Applied AI Engineer & Technical Lead, Business Support',
@@ -402,19 +402,19 @@ export const PROJECTS: Project[] = [
     ],
     problemStatement: TRAFILEA_PROBLEM,
     impact: [
-      "Cut the company's AI coding costs to a fraction of what they were by moving engineers to a cheaper mix of models.",
+      "Led the evaluation and rollout of AI coding models across the company. I tested models against our real usage and matched each kind of work to the right one, which cut costs to a fraction of what they were.",
       'Cut the time to turn a conversion idea into an approved test plan by 38%, with agents running in production.',
       'Gave designers and marketers a way to ship landing pages without waiting for an engineer. The workflow produced 61 pages and variants in its first three months.',
     ],
     contribution: TRAFILEA_CONTRIBUTION,
     projects: [
       {
-        title: 'Cutting the cost of AI coding',
-        body: "Our engineers used frontier models for everything, including routine code. I compared the alternatives against our real usage, from running models on our own machines to hosted open-weight ones. Most of what we sent was already cached, so the price that mattered was the one for cached tokens, which is easy to miss when comparing models.\n\nI ran a pilot with the other tech leads, using US providers that keep no data and a spending limit for the whole organisation. The company then adopted it. Everyday work now goes to open-weight models such as DeepSeek, and the expensive models are kept for the problems that need them. We can change model or vendor without changing tools, and I coach engineers on which model suits which task.",
+        title: 'Choosing the right models for AI coding',
+        body: "Our engineers used frontier models for everything, including routine code. I compared the alternatives against our real usage, from running models on our own machines to hosted open-weight ones. Most of what we sent was already cached, so the price that mattered was the one for cached tokens, which is easy to miss when comparing models.\n\nI ran a pilot with the other tech leads, using US providers that keep no data and a spending limit for the whole organisation. The company then adopted it. Everyday work now goes to open-weight models such as DeepSeek, and frontier models are kept for the problems that need them. We can change model or vendor without changing tools, and I coach engineers on which model suits which task.",
       },
       {
-        title: 'An orchestrator for cheaper coding agents',
-        body: "Most of a coding task doesn't need the most expensive model. For my own work I built an orchestrator where a strong model acts as the architect. It plans the change, briefs cheaper agents that write the code in parallel, and reviews what comes back.\n\nCheaper models are often confident when they're wrong, so nothing is merged on an agent's word. The architect reads every change and reruns the build and tests. After two failed corrections it rewrites the task or takes it over.",
+        title: 'An orchestrator for coding agents',
+        body: "Planning and review need the strongest model. Most of the coding in between doesn't. For my own work I built an orchestrator where a strong model acts as the architect. It plans the change, briefs smaller models that write the code in parallel, and reviews what comes back.\n\nSmaller models are often confident when they're wrong, so nothing is merged on an agent's word. The architect reads every change and reruns the build and tests. After two failed corrections it rewrites the task or takes it over.",
       },
       {
         title: 'Agents that plan conversion tests',
@@ -461,7 +461,7 @@ export const PROJECTS: Project[] = [
     seo: {
       title: 'Trafilea: leading AI initiatives and engineering',
       description:
-        "How Raffay Sajjad leads AI initiatives at Trafilea: agents in production, the company's move to lower-cost AI coding models, and mentoring engineers, alongside storefronts for several direct-to-consumer brands.",
+        "How Raffay Sajjad leads AI initiatives at Trafilea: agents in production, choosing the AI models the company codes with, and mentoring engineers, alongside storefronts for several direct-to-consumer brands.",
     },
   },
 ]
@@ -685,7 +685,7 @@ export const QA_LIST: QA[] = [
     id: 'ai',
     question: 'What’s his experience with AI in production?',
     answer:
-      "At Trafilea he leads AI initiatives: the change that cut the company's AI coding costs to a fraction of what they were, agents that turn a conversion idea into an approved test plan in 38% less time, an orchestrator that hands routine coding to cheaper models, and an AI video tool used by marketing. In his own products, Finly's assistant can add expenses and change budgets, but the model never writes anything itself. The server holds each change behind a five-minute token until you tap confirm. Type, speak or photograph a purchase. He writes about it on the Tiercel journal, including receipt scanning in production and assistants that confirm before they write.",
+      "At Trafilea he leads AI initiatives: the evaluation and rollout of AI coding models that cut costs to a fraction of what they were, agents that turn a conversion idea into an approved test plan in 38% less time, an orchestrator that plans and reviews the work of smaller coding models, and an AI video tool used by marketing. In his own products, Finly's assistant can add expenses and change budgets, but the model never writes anything itself. The server holds each change behind a five-minute token until you tap confirm. Type, speak or photograph a purchase. He writes about it on the Tiercel journal, including receipt scanning in production and assistants that confirm before they write.",
   },
   {
     id: 'tiercel',
