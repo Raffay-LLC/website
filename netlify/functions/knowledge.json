@@ -189,7 +189,8 @@
         "Small businesses and creators put their effort into Instagram, but none of that video reaches the people browsing their website. Reelife connected the two, so they could build custom reels and show them on their own site."
       ],
       "impact": [
-        "Ten businesses used Reelife on their stores before it was retired."
+        "I found the first merchants through the Shopify App Store, answered support myself, and shipped updates against what they asked for rather than what I wanted to build.",
+        "Nearly three years of running it taught me the full loop: launch, watch how people actually use it, iterate on that, and know when a product has stopped earning its keep."
       ],
       "contribution": [
         "I built the Remix frontend and handled subscriptions through the Shopify Billing API.",
@@ -369,7 +370,7 @@
       "role": "Developer",
       "place": "Shopify app",
       "period": "Jun 2023–Mar 2026",
-      "impact": "Built a Shopify app that put Instagram reels on business websites. Ten businesses used it.",
+      "impact": "Built a Shopify app that put Instagram reels on business websites. I ran it with real merchants from launch to retirement, shipping updates against what they asked for.",
       "stack": [
         "Remix",
         "Nest.js",
@@ -573,7 +574,7 @@
   "commonQuestions": [
     {
       "question": "What has Raffay shipped?",
-      "answer": "Finly: An expense tracker for iPhone and Android. Type, speak or photograph a purchase. Investolio: A portfolio and dividend tracker, in beta. Reelife: A Shopify app that put Instagram reels on business websites, used by ten businesses and now retired. He also leads engineering at Trafilea, and worked at Planto and Netsol."
+      "answer": "Finly: An expense tracker for iPhone and Android. Type, speak or photograph a purchase. Investolio: A portfolio and dividend tracker, in beta. Reelife: A Shopify app that put Instagram reels on business websites. He built it end to end, ran it with real merchants for nearly three years, then retired it. He also leads engineering at Trafilea, and worked at Planto and Netsol."
     },
     {
       "question": "What’s his experience with AI in production?",

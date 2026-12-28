@@ -169,7 +169,11 @@ function person() {
       'Shopify apps',
       'AWS',
     ],
-    sameAs: [...LINKS.map((l) => l.href), 'https://tiercel.io'],
+    sameAs: [
+      ...LINKS.map((l) => l.href),
+      'https://tiercel.io',
+      'https://theorg.com/org/trafilea/org-chart/raffay-sajjad',
+    ],
   }
 }
 
