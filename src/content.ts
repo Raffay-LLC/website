@@ -140,7 +140,7 @@ export const SITE = {
   /** Where the field notes live. */
   notesBase: 'https://tiercel.io/notes',
   /** Sitemap <lastmod>. Bump when the content changes. */
-  lastmod: '2026-12-26',
+  lastmod: '2026-12-28',
 }
 
 export const PROFILE: Profile = {
@@ -337,7 +337,8 @@ export const PROJECTS: Project[] = [
     display: 'Reelife',
     tagline: "A Shopify app that put a store's Instagram reels on its own website.",
     homeSummary:
-      'A Shopify app that let businesses and creators connect Instagram and show custom reels on their own websites. Ten businesses used it before I retired it.',
+      "A Shopify app that let businesses and creators connect Instagram and show custom reels on their own websites. I built it end to end, ran it with real merchants for nearly three years, then retired it.",
+
     kind: 'product',
     period: 'Jun 2023–Mar 2026',
     role: 'Developer',
@@ -346,7 +347,10 @@ export const PROJECTS: Project[] = [
     platforms: 'Shopify',
     problem: [REELIFE_PROBLEM],
     problemStatement: REELIFE_PROBLEM,
-    impact: ['Ten businesses used Reelife on their stores before it was retired.'],
+    impact: [
+      'I found the first merchants through the Shopify App Store, answered support myself, and shipped updates against what they asked for rather than what I wanted to build.',
+      'Nearly three years of running it taught me the full loop: launch, watch how people actually use it, iterate on that, and know when a product has stopped earning its keep.',
+    ],
     built: [
       'The frontend uses Remix.',
       'Nest.js microservices behind it are packaged with Docker and deployed on Kubernetes.',
@@ -364,7 +368,7 @@ export const PROJECTS: Project[] = [
     seo: {
       title: 'Reelife: Instagram reels for Shopify stores',
       description:
-        'A Shopify app that let businesses and creators show custom Instagram reels on their own websites. Built by Raffay Sajjad, used by ten businesses, and since retired.',
+        'A Shopify app that let businesses and creators show custom Instagram reels on their own websites. Built end to end by Raffay Sajjad, run with real merchants for nearly three years, then retired.',
     },
   },
   {
@@ -503,7 +507,7 @@ export const TIMELINE: TimelineEntry[] = [
     period: 'Jun 2023–Mar 2026',
     from: '2023-06',
     to: '2026-03',
-    impact: 'Built a Shopify app that put Instagram reels on business websites. Ten businesses used it.',
+    impact: 'Built a Shopify app that put Instagram reels on business websites. I ran it with real merchants from launch to retirement, shipping updates against what they asked for.',
     stack: ['Remix', 'Nest.js', 'AWS', 'Kubernetes'],
     projectSlug: 'reelife',
   },
@@ -679,7 +683,7 @@ export const QA_LIST: QA[] = [
     id: 'shipped',
     question: 'What has Raffay shipped?',
     answer:
-      'Finly: An expense tracker for iPhone and Android. Type, speak or photograph a purchase. Investolio: A portfolio and dividend tracker, in beta. Reelife: A Shopify app that put Instagram reels on business websites, used by ten businesses and now retired. He also leads engineering at Trafilea, and worked at Planto and Netsol.',
+      'Finly: An expense tracker for iPhone and Android. Type, speak or photograph a purchase. Investolio: A portfolio and dividend tracker, in beta. Reelife: A Shopify app that put Instagram reels on business websites. He built it end to end, ran it with real merchants for nearly three years, then retired it. He also leads engineering at Trafilea, and worked at Planto and Netsol.',
   },
   {
     id: 'ai',
